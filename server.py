@@ -1,39 +1,21 @@
-# server.py — Лёгкий координатор mx-tape с детерминированным ядром квинтуплетов (152-ФЗ / РКН)
+# server.py — Лёгкий координатор mx-tape на базе модульного ядра core_semantics.py
 import json
 import os
-import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from core_semantics import QuintupletIndex, extract_quintuplets
 
 DB_FILE = "mx_tape_registry.json"
 STOP_WORDS = {"экстремизм", "суицид", "наркотики", "терроризм"}
-LOC_MARKERS = {"в", "на", "под", "у", "над", "внутри", "около", "уфа", "уфе", "москва", "город"}
-TIME_MARKERS = {"когда", "при", "если", "после", "до", "ночью", "вечером", "век", "века", "2077"}
-
-def stem_ru(word):
-    return re.sub(r"(ами|ями|ого|ему|ыми|ими|овать|евать|ать|ять|ить|еть|ов|ев|ей|ий|ый|ой|ая|яя|ое|ее|ые|ие|ом|ем|ам|ям|ах|ях|у|ю|а|я|о|е|и|ы)$", "", word.lower())
-
-def extract_quintuplets(text):
-    sentences = [s.strip() for s in re.split(r"[.!?;\n]+", text) if len(s.strip()) > 6]
-    quintuplets = []
-    for s in sentences[:12]:
-        words = [re.sub(r"[^а-яёa-z0-9-]", "", w.lower()) for w in s.split()]
-        words = [w for w in words if len(w) > 1]
-        if len(words) < 3:
-            continue
-        subj, pred, obj = stem_ru(words[0]), stem_ru(words[1]), stem_ru(words[2])
-        loc = next((stem_ru(words[i + 1]) for i in range(len(words) - 1) if words[i] in LOC_MARKERS), "общий_контур")
-        ctx = next((stem_ru(words[i + 1]) for i in range(len(words) - 1) if words[i] in TIME_MARKERS), "базовый_режим")
-        quintuplets.append({"t": [subj, pred, obj], "q": [subj, pred, obj, loc, ctx]})
-    return quintuplets
+SEMANTIC_INDEX = QuintupletIndex()
 
 def quintuplet_similarity(q_list_a, q_list_b):
     if not q_list_a or not q_list_b:
         return 0.0
     set_a = {tuple(x["q"]) for x in q_list_a} | {tuple(x["t"]) for x in q_list_a}
     set_b = {tuple(x["q"]) for x in q_list_b} | {tuple(x["t"]) for x in q_list_b}
-    inter = len(set_a & set_b)
-    return round(inter / max(1, min(len(set_a), len(set_b))), 3)
+    return round(len(set_a & set_b) / max(1, min(len(set_a), len(set_b))), 3)
+
 
 def load_db():
     if not os.path.exists(DB_FILE):
