@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                
+<html lang="ru">                 
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -182,6 +182,14 @@
     .step-choice:hover { border-color: var(--accent); background: var(--accent-soft); }
     .compass-bar { height: 6px; background: var(--bg-subtle); border-radius: 4px; overflow: hidden; margin: 6px 0 12px; }
     .compass-fill { height: 100%; background: var(--accent); width: 25%; transition: width 0.3s; }
+    .sys-toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #141413; color: #FAF9F5; border: 1px solid var(--accent);
+      padding: 10px 18px; border-radius: 10px; font-size: 12.5px; z-index: 200;
+      box-shadow: 0 6px 20px rgba(20, 20, 19, 0.25); opacity: 0; transition: all 0.25s ease; pointer-events: none;
+    }
+    .sys-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     @keyframes alivePortrait {
       0%, 100% { transform: scale(1) translateY(0px); box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.25); }
       50% { transform: scale(1.07) translateY(-1.5px); box-shadow: 0 0 0 5px rgba(217, 119, 87, 0); }
@@ -462,12 +470,26 @@
       : '<div style="font-size:13px;color:var(--text-muted);">Совпадений по смысловому контуру пока не найдено.</div>';
   }
 
+  function showToast(msg) {
+    let el = document.getElementById('sysToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'sysToast';
+      el.className = 'sys-toast';
+      document.body.appendChild(el);
+    }
+    el.innerText = msg;
+    el.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
   function openImport() {
     document.getElementById('modalBadge').innerText = 'Шлюз-импортёр (1 клик)';
     document.getElementById('modalTitle').innerText = 'Бесшовный перенос из ВКонтакте и Telegram';
-    document.getElementById('modalBody').innerHTML = `<p>Выберите скачанный ZIP или JSON архив: алгоритм в браузере сожмёт фото в WebP и соберёт посты в хронологические свайп-новеллы.</p><input type="file" style="margin-top:12px;" onchange="alert('Архив принят в локальный сейф браузера!')">`;
+    document.getElementById('modalBody').innerHTML = `<p>Выберите скачанный ZIP или JSON архив: алгоритм в браузере сожмёт фото в WebP и соберёт посты в хронологические свайп-новеллы.</p><input type="file" style="margin-top:12px;" onchange="showToast('Архив принят в локальный сейф браузера'); closeModal();">`;
     document.getElementById('artifactModal').classList.add('open');
   }
+
   function openCreate() {
     document.getElementById('modalBadge').innerText = 'Новая капсула • Автосжатие WebP';
     document.getElementById('modalTitle').innerText = 'Создать пост или локацию';
@@ -526,8 +548,9 @@
         body: JSON.stringify({ id })
       }).catch(() => {});
     }
-    alert('Жалоба зафиксирована. При наборе 3 сигналов координатор отзовёт ключ доступа локации.');
+    showToast('Сигнал зафиксирован координатором безопасности');
   }
+
 
   function renderSideStreams() {
     document.getElementById('leftStream').innerHTML = `<div class="side-label">Круг</div>` + FRIENDS.map(f => `
