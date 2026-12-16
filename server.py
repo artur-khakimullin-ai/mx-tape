@@ -1,11 +1,39 @@
-# server.py — Лёгкий координатор mx-tape для российского VPS (152-ФЗ / РКН)
+# server.py — Лёгкий координатор mx-tape с детерминированным ядром квинтуплетов (152-ФЗ / РКН)
 import json
 import os
+import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DB_FILE = "mx_tape_registry.json"
 STOP_WORDS = {"экстремизм", "суицид", "наркотики", "терроризм"}
+LOC_MARKERS = {"в", "на", "под", "у", "над", "внутри", "около", "уфа", "уфе", "москва", "город"}
+TIME_MARKERS = {"когда", "при", "если", "после", "до", "ночью", "вечером", "век", "века", "2077"}
+
+def stem_ru(word):
+    return re.sub(r"(ами|ями|ого|ему|ыми|ими|овать|евать|ать|ять|ить|еть|ов|ев|ей|ий|ый|ой|ая|яя|ое|ее|ые|ие|ом|ем|ам|ям|ах|ях|у|ю|а|я|о|е|и|ы)$", "", word.lower())
+
+def extract_quintuplets(text):
+    sentences = [s.strip() for s in re.split(r"[.!?;\n]+", text) if len(s.strip()) > 6]
+    quintuplets = []
+    for s in sentences[:12]:
+        words = [re.sub(r"[^а-яёa-z0-9-]", "", w.lower()) for w in s.split()]
+        words = [w for w in words if len(w) > 1]
+        if len(words) < 3:
+            continue
+        subj, pred, obj = stem_ru(words[0]), stem_ru(words[1]), stem_ru(words[2])
+        loc = next((stem_ru(words[i + 1]) for i in range(len(words) - 1) if words[i] in LOC_MARKERS), "общий_контур")
+        ctx = next((stem_ru(words[i + 1]) for i in range(len(words) - 1) if words[i] in TIME_MARKERS), "базовый_режим")
+        quintuplets.append({"t": [subj, pred, obj], "q": [subj, pred, obj, loc, ctx]})
+    return quintuplets
+
+def quintuplet_similarity(q_list_a, q_list_b):
+    if not q_list_a or not q_list_b:
+        return 0.0
+    set_a = {tuple(x["q"]) for x in q_list_a} | {tuple(x["t"]) for x in q_list_a}
+    set_b = {tuple(x["q"]) for x in q_list_b} | {tuple(x["t"]) for x in q_list_b}
+    inter = len(set_a & set_b)
+    return round(inter / max(1, min(len(set_a), len(set_b))), 3)
 
 def load_db():
     if not os.path.exists(DB_FILE):
@@ -23,6 +51,7 @@ def check_text_safety(text):
         if w in low:
             return False
     return True
+
 
 class MXTapeHandler(BaseHTTPRequestHandler):
     def _send_json(self, code, payload):
@@ -61,6 +90,14 @@ class MXTapeHandler(BaseHTTPRequestHandler):
             if not check_text_safety(title + " " + text):
                 self._send_json(403, {"error": "blocked_by_safety_filter"})
                 return
+            q_nodes = extract_quintuplets(title + ". " + text)
+            bridges = []
+            for k, item in db["phantoms"].items():
+                if k not in db["blocked"] and item.get("quintuplets"):
+                    sim = quintuplet_similarity(q_nodes, item["quintuplets"])
+                    if sim >= 0.15:
+                        bridges.append({"id": k, "title": item["title"], "score": sim})
+            bridges.sort(key=lambda x: x["score"], reverse=True)
             pid = "ph_" + str(int(time.time() * 1000))
             db["phantoms"][pid] = {
                 "id": pid,
@@ -70,10 +107,26 @@ class MXTapeHandler(BaseHTTPRequestHandler):
                 "fullText": text,
                 "phantomUrl": body.get("phantomUrl", ""),
                 "sparks": int(body.get("sparks", 0)),
+                "quintuplets": q_nodes,
+                "bridges": bridges[:3],
                 "ts": int(time.time())
             }
             save_db(db)
-            self._send_json(200, {"ok": True, "id": pid})
+            self._send_json(200, {"ok": True, "id": pid, "bridges": bridges[:3]})
+
+        elif self.path == "/api/search":
+            query = str(body.get("query", ""))[:300]
+            q_query = extract_quintuplets(query)
+            results = []
+            for k, item in db["phantoms"].items():
+                if k in db["blocked"]:
+                    continue
+                sim = quintuplet_similarity(q_query, item.get("quintuplets", []))
+                if sim > 0 or query.lower() in (item["title"] + " " + item["fullText"]).lower():
+                    results.append({"id": k, "title": item["title"], "preview": item["preview"], "score": sim})
+            results.sort(key=lambda x: x["score"], reverse=True)
+            self._send_json(200, {"ok": True, "results": results[:15]})
+
 
         elif self.path == "/api/report":
             pid = str(body.get("id", ""))
