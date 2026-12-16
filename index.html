@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">         
+<html lang="ru">          
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -225,29 +225,34 @@
   ];
   const CARDS = [
     {
-      id: 5, tag: 'step', author: 'MX-Step • Нео-Уфа', badge: 'Киберпанк-новелла',
+      id: 5, tag: 'step', author: 'MX-Step • Нео-Уфа', badge: 'Киберпанк-новелла • 12 кадров',
       photo: './alita1.jpg',
+      frames: Array.from({ length: 12 }, (_, i) => `./alita${i + 1}.jpg`),
       title: 'Тень над Нео-Уфой: Стальной Ангел Небесного Города',
       preview: 'Над ночным каньоном реки Белой зависли уровни Верхнего Кампуса. Сигнал из закрытого сектора требует твоего решения.',
       hasVideo: false,
       choices: [
-        { q: 'Подключиться к нейросети Кампуса', a: 'На голографической карте вспыхнул маршрут к заброшенному шлюзу под Монументом.' },
-        { q: 'Спуститься в нижний квартал Тортуги', a: 'В дождевом тумане набережной тебя уже ждёт связной с зашифрованным чипом памяти.' }
+        { q: 'Подключиться к нейросети Кампуса', img: './alita4.jpg', a: 'На голографической карте вспыхнул маршрут к заброшенному шлюзу под Монументом.' },
+        { q: 'Спуститься в нижний квартал Тортуги', img: './alita8.jpg', a: 'В дождевом тумане набережной тебя уже ждёт связной с зашифрованным чипом памяти.' },
+        { q: 'Активировать протокол Небесного Города', img: './alita12.jpg', a: 'Шлюзы Верхнего уровня открыты — ты вошёл в закрытый сектор Нео-Уфы.' }
       ],
       why: 'Сюжет из мира MX-Step • Сейчас проходят 9 человек'
     },
     {
-      id: 6, tag: 'step', author: 'MX-Step • Фэнтези', badge: 'Тёмное фэнтези',
+      id: 6, tag: 'step', author: 'MX-Step • Фэнтези', badge: 'Тёмное фэнтези • 8 кадров',
       photo: './dark1.jpg',
+      frames: Array.from({ length: 8 }, (_, i) => `./dark${i + 1}.jpg`),
       title: 'Пепел Цитадели: Клинок Ворона',
       preview: 'Древние бастионы над чёрным ущельем хранят печать забытого ордена. Каждый выбор меняет исход хроники.',
       hasVideo: false,
       choices: [
-        { q: 'Обнажить клинок у врат Цитадели', a: 'Руны на стали вспыхнули багровым светом — стражи узнали знак старой крови.' },
-        { q: 'Пройти тайной тропой сквозь туман', a: 'Под сводами разрушенного храма открылся алтарь с древним свитком пророчества.' }
+        { q: 'Обнажить клинок у врат Цитадели', img: './dark3.jpg', a: 'Руны на стали вспыхнули багровым светом — стражи узнали знак старой крови.' },
+        { q: 'Пройти тайной тропой сквозь туман', img: './dark6.jpg', a: 'Под сводами разрушенного храма открылся алтарь с древним свитком пророчества.' },
+        { q: 'Принять печать Пепла в тронном зале', img: './dark8.jpg', a: 'Хроника завершена — Клинок Ворона признал нового хранителя Цитадели.' }
       ],
       why: 'Интерактивная хроника • 3 финала'
     },
+
     {
       id: 1, tag: 'ufa', author: 'Азат К. • Уфа', badge: 'Видео-заметка • 15 сек',
       photo: mkArt('#2B2623', '#5E4B41', 'Уфа • Туман над рекой Белой'),
@@ -333,21 +338,24 @@
     document.getElementById('modalBadge').innerText = c.badge;
     document.getElementById('modalTitle').innerText = c.title;
     if (c.choices) {
-      document.getElementById('modalBody').innerHTML = `<p style="margin-bottom:12px;">${c.preview}</p>` +
+      const startImg = c.photo ? `<img id="stepFrameImg" src="${c.photo}" class="card-photo" alt="">` : '';
+      document.getElementById('modalBody').innerHTML = `${startImg}<p style="margin-bottom:12px;">${c.preview}</p>` +
         c.choices.map((ch, idx) => `<button class="step-choice" onclick="pickStep(${c.id}, ${idx})">${ch.q}</button>`).join('') +
         `<div id="stepResult" style="margin-top:14px; font-weight:600; color:var(--green);"></div>`;
     } else {
       const imgHtml = c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo">` : '';
       document.getElementById('modalBody').innerHTML = `${imgHtml}<p>${c.fullText}</p><p style="margin-top:12px; font-size:12px; color:var(--text-muted);">${c.why}</p>`;
     }
-
     document.getElementById('artifactModal').classList.add('open');
   }
   function pickStep(id, idx) {
     const c = CARDS.find(x => x.id === id);
+    const ch = c.choices[idx];
     addXP(20, 'lit');
-    document.getElementById('stepResult').innerText = c.choices[idx].a;
+    if (ch.img && document.getElementById('stepFrameImg')) document.getElementById('stepFrameImg').src = ch.img;
+    document.getElementById('stepResult').innerText = ch.a;
   }
+
   function openEventModal() {
     addXP(15, 'ufa');
     document.getElementById('modalBadge').innerText = 'Скрытый резонанс • R_event = 4.8';
@@ -443,12 +451,15 @@
       <div class="snippet-card event" onclick="event.stopPropagation(); openEventModal()">
         <div class="snippet-quote">«Вечерняя встреча в Уфе • 19:30»</div>
         <div class="snippet-meta">14 человек рядом</div>
-      </div>` + CARDS.filter(c => c.photo).map(c => `
-      <div class="snippet-card" onclick="event.stopPropagation(); openCard(${c.id})">
-        <img src="${c.photo}" class="snippet-thumb" alt="">
-        <div class="snippet-quote">«${c.title.slice(0, 48)}...»</div>
-        <div class="snippet-meta">${c.author.split('•')[0]}</div>
+      </div>` + [
+        ...Array.from({ length: 12 }, (_, i) => ({ src: `./alita${i + 1}.jpg`, t: `Нео-Уфа • Кадр ${i + 1}`, id: 5 })),
+        ...Array.from({ length: 8 }, (_, i) => ({ src: `./dark${i + 1}.jpg`, t: `Клинок Ворона • Кадр ${i + 1}`, id: 6 }))
+      ].map(item => `
+      <div class="snippet-card" onclick="event.stopPropagation(); openCard(${item.id})">
+        <img src="${item.src}" class="snippet-thumb" alt="">
+        <div class="snippet-quote">${item.t}</div>
       </div>`).join('');
+
   }
   function expandColumn(side) {
     const target = side === 'left' ? leftEl : rightEl;
