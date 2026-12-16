@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">  
+<html lang="ru">   
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -152,11 +152,16 @@
 <script>
   let lang = 'ru';
   let userState = { xp: 0, level: 1, ufa: 40, lit: 50, tech: 35, cap: 50 };
-  const _u = 'https://images.unsplash.com/photo-';
-  const CARDS = [
-    {
-      id: 1, tag: 'ufa', author: 'Азат К. • Уфа', badge: 'Видео-портал • 15 сек (1.8 МБ)',
-      photo: _u + '1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80',
+  const mkArt = (c1, c2, lbl) => "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg xmlns='http://w3.org' width='900' height='360' viewBox='0 0 900 360'>
+      <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/></linearGradient></defs>
+      <rect width='900' height='360' fill='url(#g)'/>
+      <circle cx='720' cy='90' r='110' fill='#D97757' fill-opacity='0.22'/>
+      <path d='M0 270 Q 250 190 520 260 T 900 220 L 900 360 L 0 360 Z' fill='#141413' fill-opacity='0.45'/>
+      <text x='36' y='325' fill='#FAF9F5' font-family='Georgia, serif' font-size='20' opacity='0.88'>${lbl}</text>
+    </svg>`
+  );
+
       title: 'Ночной туман над Белой и подземные ходы старой Уфы',
       preview: 'Короткий 15-секундный фрагмент у Монумента Дружбы открывает архивную карту закрытых купеческих подвалов XIX века.',
       hasVideo: true, videoNote: 'Сжатый поток WebM 720p • Нажмите, чтобы войти в текст',
