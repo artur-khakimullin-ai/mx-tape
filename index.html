@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">       
+<html lang="ru">        
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,33 +26,69 @@
     }
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(250, 249, 245, 0.94);
+      background: rgba(250, 249, 245, 0.96);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-light);
-      padding: 12px 18px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 8px 10px;
+      width: 100%;
     }
-    .brand { font-family: Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    .brand span { color: var(--accent); }
-    .controls { display: flex; gap: 8px; align-items: center; }
-    .pill-btn {
+    .nav-frame {
+      max-width: 1200px; margin: 0 auto; width: 100%;
       background: var(--bg-card); border: 1px solid var(--border-light);
-      color: var(--text-main); font-size: 12.5px; font-weight: 600;
-      padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+      border-radius: 12px; padding: 6px 8px;
+      box-shadow: 0 2px 8px rgba(20, 20, 19, 0.04);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .pill-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .tape-grid {
-      width: 100%; max-width: 1220px; margin: 0 auto; overflow-x: hidden;
-      display: grid; grid-template-columns: minmax(0, 18%) minmax(0, 64%) minmax(0, 18%);
-      min-height: 100vh; position: relative; transition: grid-template-columns 0.35s ease;
+    .brand { font-family: Georgia, serif; font-size: 17px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; padding-left: 2px; }
+    .brand span { color: var(--accent); }
+    .controls {
+      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+      gap: 4px; align-items: center; flex: 1;
     }
-    .side-stream {
-      padding: 16px 8px; opacity: 0.78; transition: opacity 0.3s, background 0.3s;
-      display: flex; flex-direction: column; gap: 12px; cursor: pointer;
-      will-change: transform; overflow: hidden;
+    .pill-btn {
+      height: 30px; width: 100%; padding: 0 4px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F3EC 100%);
+      border: 1px solid #DCD8CC; border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06), inset 0 1px 0 #FFFFFF;
+      color: var(--text-main); font-size: 10.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .pill-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(20, 20, 19, 0.08); }
+    .pill-btn.active {
+      background: linear-gradient(180deg, #DF8364 0%, #D97757 100%);
+      border-color: #C46343; color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(217, 119, 87, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
+
+    .tape-grid {
+      width: 100%; max-width: 1220px; margin: 0 auto;
+      display: grid; grid-template-columns: minmax(0, 18%) minmax(0, 64%) minmax(0, 18%);
+      height: calc(100vh - 54px); overflow: hidden; position: relative;
+    }
+    .side-stream, .center-stream {
+      height: 100%; overflow-y: auto; overscroll-behavior: contain;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .side-stream::-webkit-scrollbar, .center-stream::-webkit-scrollbar { display: none; }
+    .side-stream {
+      padding: 14px 8px 60px; opacity: 0.82;
+      display: flex; flex-direction: column; gap: 12px; cursor: pointer;
+      transition: opacity 0.25s ease, background 0.25s ease;
+    }
     .side-stream:hover { opacity: 1; background: rgba(242, 240, 233, 0.55); }
+    .side-stream.overlay-open {
+      position: fixed; top: 54px; left: 0; right: 0; bottom: 0;
+      width: 100%; max-width: 780px; margin: 0 auto; z-index: 45;
+      background: var(--bg-page); opacity: 1; padding: 16px 16px 80px;
+      box-shadow: 0 -4px 24px rgba(20, 20, 19, 0.12);
+      animation: slideCurtain 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideCurtain {
+      from { opacity: 0.4; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .side-label {
       font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px;
       color: var(--text-muted); font-weight: 700; text-align: center; padding-bottom: 4px;
@@ -79,10 +115,7 @@
     .snippet-thumb { width: 100%; height: 54px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; }
     .snippet-quote { font-family: Georgia, serif; font-style: italic; color: var(--text-main); }
     .snippet-meta { font-size: 10px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
-    body.expand-left .tape-grid { grid-template-columns: 100% 0% 0%; max-width: 780px; }
-    body.expand-left .center-stream, body.expand-left #rightStream { display: none; }
-    body.expand-right .tape-grid { grid-template-columns: 0% 0% 100%; max-width: 780px; }
-    body.expand-right .center-stream, body.expand-right #leftStream { display: none; }
+
     body.quiet-mode .side-stream { display: none; }
     body.quiet-mode .tape-grid { grid-template-columns: 100%; max-width: 760px; }
     .card-photo { width: 100%; height: 230px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-light); margin-bottom: 14px; display: block; }
@@ -123,17 +156,19 @@
 </head>
 <body>
 <header>
-  <div class="brand">mx-<span>tape</span></div>
-
-  <div class="controls">
-    <button class="pill-btn active" id="btnBack" style="display:none;" onclick="resetColumns()">← На перекрёсток</button>
-    <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
-    <button class="pill-btn" id="btnQuiet" onclick="toggleQuiet()">Тихий холст</button>
-    <button class="pill-btn" id="btnFaq" onclick="openFaq()">FAQ</button>
-    <button class="pill-btn" id="btnCompass" style="display:none;" onclick="openCompass()">Компас • Ур. <span id="lvlNum">1</span></button>
-    <button class="pill-btn" id="btnLang" onclick="toggleLang()">RU / EN</button>
+  <div class="nav-frame">
+    <div class="brand">mx-<span>tape</span></div>
+    <div class="controls">
+      <button class="pill-btn active" id="btnBack" style="display:none;" onclick="resetColumns()">← Назад</button>
+      <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
+      <button class="pill-btn" id="btnQuiet" onclick="toggleQuiet()">Тихий</button>
+      <button class="pill-btn" id="btnFaq" onclick="openFaq()">FAQ</button>
+      <button class="pill-btn" id="btnCompass" style="display:none;" onclick="openCompass()">Ур. <span id="lvlNum">1</span></button>
+      <button class="pill-btn" id="btnLang" onclick="toggleLang()">RU/EN</button>
+    </div>
   </div>
 </header>
+
 <div class="tape-grid">
   <aside class="side-stream" id="leftStream" onclick="expandColumn('left')"></aside>
   <main class="center-stream" id="feedContainer"></main>
@@ -218,19 +253,17 @@
       why: 'Открыто для участников круга'
     }
   ];
-  let driftPhase = 0;
-  function animateStreams() {
-    if (!document.body.className) {
-      driftPhase += 0.015;
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const lShift = Math.sin(driftPhase) * 14 - (y * 0.15) % 90;
-      const rShift = Math.cos(driftPhase * 0.8) * 16 + (y * 0.22) % 90;
-      document.getElementById('leftStream').style.transform = `translateY(${lShift.toFixed(1)}px)`;
-      document.getElementById('rightStream').style.transform = `translateY(${rShift.toFixed(1)}px)`;
-    }
-    requestAnimationFrame(animateStreams);
-  }
-  requestAnimationFrame(animateStreams);
+  const leftEl = document.getElementById('leftStream');
+  const centerEl = document.getElementById('feedContainer');
+  const rightEl = document.getElementById('rightStream');
+  let lastCenterScroll = 0;
+  centerEl.addEventListener('scroll', () => {
+    const delta = centerEl.scrollTop - lastCenterScroll;
+    lastCenterScroll = centerEl.scrollTop;
+    if (!leftEl.classList.contains('overlay-open')) leftEl.scrollTop += delta * 0.45;
+    if (!rightEl.classList.contains('overlay-open')) rightEl.scrollTop += delta * 1.35;
+  });
+
 
 
   function renderFeed(filter = 'all') {
@@ -313,21 +346,57 @@
       <button class="action-btn" onclick="publishPost()">Сжать и опубликовать в ленту</button>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  const API_BASE = window.location.hostname.includes('github.io') ? '' : '/api';
+  async function syncServerFeed() {
+    if (!API_BASE) return;
+    try {
+      const r = await fetch(API_BASE + '/feed');
+      const d = await r.json();
+      if (d.items) {
+        d.items.forEach(item => {
+          if (!CARDS.some(c => c.id === item.id)) {
+            CARDS.unshift({
+              id: item.id, tag: 'ufa', author: item.author, badge: 'Запись из сети',
+              photo: item.phantomUrl || '', title: item.title, preview: item.preview,
+              fullText: item.fullText, sparks: item.sparks || 0, why: 'Синхронизировано с сервером'
+            });
+          }
+        });
+        renderFeed(); renderSideStreams();
+      }
+    } catch (e) {}
+  }
   async function publishPost() {
     const title = document.getElementById('newPostTitle').value.trim() || 'Новая локация автора';
     const text = document.getElementById('newPostText').value.trim() || 'Запись добавлена в локальный сейф.';
     const file = document.getElementById('newPostFile').files[0];
-    let photoUrl = '', badge = 'Текстовый артефакт';
+    let photoUrl = '', phantomUrl = '', badge = 'Текстовый артефакт';
     if (file) {
       const snap = await MXMedia.createPhantomSnapshot(file, title);
-      photoUrl = snap.fullUrl;
-      badge = `WebP ${snap.fullKb} КБ • Призрак ${snap.phantomKb} КБ`;
+      photoUrl = snap.fullUrl; phantomUrl = snap.phantomUrl;
+      badge = 'Фото-заметка';
     }
-    CARDS.unshift({ id: Date.now(), tag: 'ufa', author: MXBayes.state.mxId, badge, photo: photoUrl, title, preview: text.slice(0, 120), fullText: text, why: 'Создано вами на устройстве.' });
+    const postObj = { id: Date.now(), tag: 'ufa', author: MXBayes.state.mxId, badge, photo: photoUrl, title, preview: text.slice(0, 120), fullText: text, why: 'Создано вами на устройстве.' };
+    CARDS.unshift(postObj);
+    if (API_BASE) {
+      fetch(API_BASE + '/phantom', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author: postObj.author, title, fullText: text, phantomUrl })
+      }).catch(() => {});
+    }
     MXBayes.recordDwell('create', 5, 'ufa', 0.85);
-    closeModal(); renderFeed();
+    closeModal(); renderFeed(); renderSideStreams();
   }
-  function reportCard(id) { alert('Жалоба зафиксирована. При наборе 3 сигналов координатор отзовёт ключ доступа локации.'); }
+  function reportCard(id) {
+    if (API_BASE) {
+      fetch(API_BASE + '/report', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      }).catch(() => {});
+    }
+    alert('Жалоба зафиксирована. При наборе 3 сигналов координатор отзовёт ключ доступа локации.');
+  }
+
   function renderSideStreams() {
     document.getElementById('leftStream').innerHTML = `<div class="side-label">Круг</div>` + FRIENDS.map(f => `
       <div class="friend-pill ${f.live ? 'live' : ''}" onclick="event.stopPropagation(); openCard(${f.cardId})">
@@ -347,16 +416,18 @@
       </div>`).join('');
   }
   function expandColumn(side) {
-    if (document.body.classList.contains('expand-' + side)) return;
-    document.body.className = 'expand-' + side;
-    document.getElementById('leftStream').style.transform = 'none';
-    document.getElementById('rightStream').style.transform = 'none';
+    const target = side === 'left' ? leftEl : rightEl;
+    if (target.classList.contains('overlay-open')) return;
+    resetColumns();
+    target.classList.add('overlay-open');
     document.getElementById('btnBack').style.display = 'inline-block';
   }
   function resetColumns() {
-    document.body.className = '';
+    leftEl.classList.remove('overlay-open');
+    rightEl.classList.remove('overlay-open');
     document.getElementById('btnBack').style.display = 'none';
   }
+
   function openFaq() {
     document.getElementById('modalBadge').innerText = 'О пространстве mx-tape';
     document.getElementById('modalTitle').innerText = 'Как устроена эта прогулка (FAQ)';
@@ -380,8 +451,9 @@
   }
   renderSideStreams();
   renderFeed();
-
+  syncServerFeed();
 </script>
+
 </body>
 </html>
 
