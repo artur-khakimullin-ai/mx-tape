@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">        
+<html lang="ru">         
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -72,12 +72,22 @@
       scrollbar-width: none; -ms-overflow-style: none;
     }
     .side-stream::-webkit-scrollbar, .center-stream::-webkit-scrollbar { display: none; }
+    #leftStream { border-right: 1px solid var(--border-light); }
+    #rightStream { border-left: 1px solid var(--border-light); }
     .side-stream {
-      padding: 14px 8px 60px; opacity: 0.82;
+      padding: 14px 8px 60px; opacity: 0.85;
       display: flex; flex-direction: column; gap: 12px; cursor: pointer;
-      transition: opacity 0.25s ease, background 0.25s ease;
+      transition: opacity 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .side-stream:hover { opacity: 1; background: rgba(242, 240, 233, 0.55); }
+    #leftStream:hover, #leftStream:active {
+      opacity: 1; background: rgba(242, 240, 233, 0.6);
+      border-right-color: var(--accent); box-shadow: inset -3px 0 12px rgba(217, 119, 87, 0.14);
+    }
+    #rightStream:hover, #rightStream:active {
+      opacity: 1; background: rgba(242, 240, 233, 0.6);
+      border-left-color: var(--accent); box-shadow: inset 3px 0 12px rgba(217, 119, 87, 0.14);
+    }
+
     .side-stream.overlay-open {
       position: fixed; top: 54px; left: 0; right: 0; bottom: 0;
       width: 100%; max-width: 780px; margin: 0 auto; z-index: 45;
@@ -208,12 +218,36 @@
     return cv.toDataURL('image/webp', 0.85);
   };
   const FRIENDS = [
+    { ini: 'НУ', name: 'Нео-Уфа 2077', status: 'Киберпанк-новелла', live: true, cardId: 5 },
+    { ini: 'ПЦ', name: 'Клинок Ворона', status: 'Тёмное фэнтези', live: true, cardId: 6 },
     { ini: 'АК', name: 'Азат К.', status: 'Гуляет у Белой • 2 мин', live: true, cardId: 1 },
-    { ini: 'ЛВ', name: 'Лиза В.', status: 'Читает в поезде', live: true, cardId: 2 },
-    { ini: 'ТР', name: 'Тимур Р.', status: 'Был вечером • Уфа', live: false, cardId: 3 },
-    { ini: 'МД', name: 'Марк Д.', status: 'Снимает ночной город', live: true, cardId: 4 }
+    { ini: 'ЛВ', name: 'Лиза В.', status: 'Читает в поезде', live: false, cardId: 2 }
   ];
   const CARDS = [
+    {
+      id: 5, tag: 'step', author: 'MX-Step • Нео-Уфа', badge: 'Киберпанк-новелла',
+      photo: './alita1.jpg',
+      title: 'Тень над Нео-Уфой: Стальной Ангел Небесного Города',
+      preview: 'Над ночным каньоном реки Белой зависли уровни Верхнего Кампуса. Сигнал из закрытого сектора требует твоего решения.',
+      hasVideo: false,
+      choices: [
+        { q: 'Подключиться к нейросети Кампуса', a: 'На голографической карте вспыхнул маршрут к заброшенному шлюзу под Монументом.' },
+        { q: 'Спуститься в нижний квартал Тортуги', a: 'В дождевом тумане набережной тебя уже ждёт связной с зашифрованным чипом памяти.' }
+      ],
+      why: 'Сюжет из мира MX-Step • Сейчас проходят 9 человек'
+    },
+    {
+      id: 6, tag: 'step', author: 'MX-Step • Фэнтези', badge: 'Тёмное фэнтези',
+      photo: './dark1.jpg',
+      title: 'Пепел Цитадели: Клинок Ворона',
+      preview: 'Древние бастионы над чёрным ущельем хранят печать забытого ордена. Каждый выбор меняет исход хроники.',
+      hasVideo: false,
+      choices: [
+        { q: 'Обнажить клинок у врат Цитадели', a: 'Руны на стали вспыхнули багровым светом — стражи узнали знак старой крови.' },
+        { q: 'Пройти тайной тропой сквозь туман', a: 'Под сводами разрушенного храма открылся алтарь с древним свитком пророчества.' }
+      ],
+      why: 'Интерактивная хроника • 3 финала'
+    },
     {
       id: 1, tag: 'ufa', author: 'Азат К. • Уфа', badge: 'Видео-заметка • 15 сек',
       photo: mkArt('#2B2623', '#5E4B41', 'Уфа • Туман над рекой Белой'),
@@ -223,6 +257,7 @@
       fullText: 'Под улицей Октябрьской революции и старой частью Уфы до сих пор сохранились кирпичные своды XIX века. Эти маршруты связывали пристань на Белой с торговыми рядами.',
       why: 'Рядом на этой улице: 6 человек из вашего круга'
     },
+
     {
       id: 2, tag: 'step', author: 'Лиза В. • Сюжет с выбором', badge: 'Интерактивная история',
       photo: mkArt('#1F2421', '#495850', 'Ночной поезд • Сюжет с выбором'),
