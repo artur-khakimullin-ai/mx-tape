@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">    
+<html lang="ru">     
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -114,12 +114,14 @@
 <header>
   <div class="brand">mx-<span>tape</span></div>
   <div class="controls">
+    <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
     <button class="pill-btn" id="btnQuiet" onclick="toggleQuiet()">Тихий холст</button>
     <button class="pill-btn" id="btnImport" onclick="openImport()">+ Архив</button>
     <button class="pill-btn" id="btnCompass" style="display:none;" onclick="openCompass()">Компас • Ур. <span id="lvlNum">1</span></button>
     <button class="pill-btn" id="btnLang" onclick="toggleLang()">RU / EN</button>
   </div>
 </header>
+
 <div class="tape-grid">
   <aside class="side-stream" id="leftStream">
     <div class="side-beacon" onclick="filterByTag('all')">Вся лента</div>
@@ -148,9 +150,11 @@
     <div id="modalBody" style="font-size:15px; line-height:1.7; color:var(--text-main);"></div>
   </div>
 </div>
-
+<script src="media_compressor.js"></script>
+<script src="bayes_engine.js"></script>
 <script>
   let lang = 'ru';
+
   let userState = { xp: 0, level: 1, ufa: 40, lit: 50, tech: 35, cap: 50 };
   const mkArt = (c1, c2, lbl) => {
     const cv = document.createElement('canvas');
@@ -284,8 +288,33 @@
     document.getElementById('modalBody').innerHTML = `<p>Выберите скачанный ZIP или JSON архив: алгоритм в браузере сожмёт фото в WebP и соберёт посты в хронологические свайп-новеллы.</p><input type="file" style="margin-top:12px;" onchange="alert('Архив принят в локальный сейф браузера!')">`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  function openCreate() {
+    document.getElementById('modalBadge').innerText = 'Новая капсула • Автосжатие WebP';
+    document.getElementById('modalTitle').innerText = 'Создать пост или локацию';
+    document.getElementById('modalBody').innerHTML = `
+      <input id="newPostTitle" type="text" placeholder="Заголовок или точка на карте..." style="width:100%;padding:10px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:10px;">
+      <textarea id="newPostText" rows="3" placeholder="Текст истории..." style="width:100%;padding:10px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:10px;"></textarea>
+      <input id="newPostFile" type="file" accept="image/*" style="margin-bottom:12px;"><br>
+      <button class="action-btn" onclick="publishPost()">Сжать и опубликовать в ленту</button>`;
+    document.getElementById('artifactModal').classList.add('open');
+  }
+  async function publishPost() {
+    const title = document.getElementById('newPostTitle').value.trim() || 'Новая локация автора';
+    const text = document.getElementById('newPostText').value.trim() || 'Запись добавлена в локальный сейф.';
+    const file = document.getElementById('newPostFile').files[0];
+    let photoUrl = '', badge = 'Текстовый артефакт';
+    if (file) {
+      const snap = await MXMedia.createPhantomSnapshot(file, title);
+      photoUrl = snap.fullUrl;
+      badge = `WebP ${snap.fullKb} КБ • Призрак ${snap.phantomKb} КБ`;
+    }
+    CARDS.unshift({ id: Date.now(), tag: 'ufa', author: MXBayes.state.mxId, badge, photo: photoUrl, title, preview: text.slice(0, 120), fullText: text, why: 'Создано вами на устройстве.' });
+    MXBayes.recordDwell('create', 5, 'ufa', 0.85);
+    closeModal(); renderFeed();
+  }
   function reportCard(id) { alert('Жалоба зафиксирована. При наборе 3 сигналов координатор отзовёт ключ доступа локации.'); }
   function closeModal() { document.getElementById('artifactModal').classList.remove('open'); }
+
   function toggleQuiet() { document.body.classList.toggle('quiet-mode'); document.getElementById('btnQuiet').classList.toggle('active'); }
   function filterByTag(t) { renderFeed(t); }
   function toggleLang() {
@@ -293,7 +322,17 @@
     document.getElementById('btnQuiet').innerText = lang === 'ru' ? 'Тихий холст' : 'Quiet Canvas';
     document.getElementById('btnImport').innerText = lang === 'ru' ? '+ Архив' : '+ Import';
   }
+  const savedVault = MXMedia.getVault();
+  savedVault.forEach((v, i) => {
+    CARDS.unshift({
+      id: 100 + i, tag: 'ufa', author: MXBayes.state.mxId + ' • Локация',
+      badge: `Призрак • ${v.phantomKb} КБ (сжато из ${v.fullKb} КБ)`,
+      photo: v.fullUrl, title: v.title, preview: 'Создано на устройстве с автосжатием WebP.',
+      fullText: v.title, why: 'Локальный сейф автора (Zero Cloud).'
+    });
+  });
   renderFeed();
 </script>
 </body>
 </html>
+
