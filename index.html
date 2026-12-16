@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru"> 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -54,10 +54,14 @@
     .side-stream:hover { opacity: 0.92; }
     body.quiet-mode .side-stream { opacity: 0; pointer-events: none; }
     body.quiet-mode .tape-grid { grid-template-columns: 0% 100% 0%; max-width: 760px; }
+    .card-photo {
+      width: 100%; height: 230px; object-fit: cover; border-radius: 10px;
+      border: 1px solid var(--border-light); margin-bottom: 14px; display: block;
+    }
   </style>
-</head>
-<style>
+  <style>
   .center-stream { padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; }
+
   .card {
     background: var(--bg-card); border: 1px solid var(--border-light);
     border-radius: 14px; padding: 20px; transition: border-color 0.2s, transform 0.15s;
@@ -105,6 +109,7 @@
     .center-stream { padding: 12px 8px; }
   }
 </style>
+</head>
 <body>
 <header>
   <div class="brand">mx-<span>tape</span></div>
@@ -115,10 +120,11 @@
     <button class="pill-btn" id="btnLang" onclick="toggleLang()">RU / EN</button>
   </div>
 </header>
-
 <div class="tape-grid">
   <aside class="side-stream" id="leftStream">
+    <div class="side-beacon" onclick="filterByTag('all')">Вся лента</div>
     <div class="side-beacon" onclick="filterByTag('ufa')">Уфа • Центр</div>
+
     <div class="side-beacon" onclick="filterByTag('online')">В сети: 14</div>
     <div class="side-beacon" onclick="filterByTag('echo')">Эхо локаций</div>
   </aside>
@@ -146,9 +152,11 @@
 <script>
   let lang = 'ru';
   let userState = { xp: 0, level: 1, ufa: 40, lit: 50, tech: 35, cap: 50 };
+  const _u = 'https://' + 'https://unsplash.com';
   const CARDS = [
     {
       id: 1, tag: 'ufa', author: 'Азат К. • Уфа', badge: 'Видео-портал • 15 сек (1.8 МБ)',
+      photo: _u + '1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80',
       title: 'Ночной туман над Белой и подземные ходы старой Уфы',
       preview: 'Короткий 15-секундный фрагмент у Монумента Дружбы открывает архивную карту закрытых купеческих подвалов XIX века.',
       hasVideo: true, videoNote: 'Сжатый поток WebM 720p • Нажмите, чтобы войти в текст',
@@ -157,6 +165,7 @@
     },
     {
       id: 2, tag: 'step', author: 'Лиза В. • Свайп-новелла', badge: 'MX-Step • 3 ветки',
+      photo: _u + '1515162816999-a0c47dc192f7?auto=format&fit=crop&w=900&q=80',
       title: 'Ночной поезд «Уфа — Москва»: разговор в купе №4',
       preview: 'Интерактивная сцена: попутчик оставляет на столе рукопись без имени. Ваш выбор реплики меняет развязку истории.',
       hasVideo: false,
@@ -176,6 +185,7 @@
     },
     {
       id: 4, tag: 'bridge', author: 'Марк Д. • Архив', badge: 'Искровой шлюз • 5 Искр',
+      photo: _u + '1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
       title: 'Коллекция: Ночной киберпанк индустриальных окраин (12 кадров WebP)',
       preview: 'Первые 3 кадра открыты для всех по принципу «первый среди равных». Полный архив доступен за 5 Искр.',
       hasVideo: false, sparks: 5,
@@ -183,6 +193,7 @@
       why: 'Соответствует вашему индексу комфортного чека без визуального расслоения.'
     }
   ];
+
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
     document.getElementById('leftStream').style.transform = `translateY(${y * -0.18}px)`;
@@ -194,7 +205,9 @@
     box.innerHTML = list.map(c => `
       <article class="card">
         <div class="card-meta"><span>${c.author}</span><span class="tag-echo">${c.badge}</span></div>
+        ${c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo" loading="lazy">` : ''}
         <h2>${c.title}</h2><p>${c.preview}</p>
+
         ${c.hasVideo ? `<div class="video-portal"><span>${c.videoNote}</span><button class="action-btn" onclick="openCard(${c.id})">Смотреть</button></div>` : ''}
         <div class="card-actions">
           <button class="action-btn" onclick="openCard(${c.id})">${c.sparks ? 'Открыть шлюз ('+c.sparks+' Искр)' : 'Открыть артефакт'}</button>
@@ -222,8 +235,10 @@
         c.choices.map((ch, idx) => `<button class="step-choice" onclick="pickStep(${c.id}, ${idx})">${ch.q}</button>`).join('') +
         `<div id="stepResult" style="margin-top:14px; font-weight:600; color:var(--green);"></div>`;
     } else {
-      document.getElementById('modalBody').innerHTML = `<p>${c.fullText}</p><p style="margin-top:12px; font-size:12px; color:var(--text-muted);">${c.why}</p>`;
+      const imgHtml = c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo">` : '';
+      document.getElementById('modalBody').innerHTML = `${imgHtml}<p>${c.fullText}</p><p style="margin-top:12px; font-size:12px; color:var(--text-muted);">${c.why}</p>`;
     }
+
     document.getElementById('artifactModal').classList.add('open');
   }
   function pickStep(id, idx) {
