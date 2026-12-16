@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">             
+<html lang="ru">              
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -146,9 +146,12 @@
     .modal-bg.open { display: flex; }
     .artifact-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; max-width: 620px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto; transition: all 0.25s ease; }
     .artifact-box.fullscreen-story {
-      position: relative; max-width: 100%; width: 100vw; height: 100vh; max-height: 100vh;
+      position: fixed; inset: 0; max-width: 100%; width: 100vw; height: 100dvh; max-height: 100dvh;
       border-radius: 0; border: none; padding: 0; background: #141413; color: #FAF9F5; overflow: hidden;
     }
+    .artifact-box.fullscreen-story > div:first-child { display: none !important; }
+    .artifact-box.fullscreen-story #modalBody { height: 100%; width: 100%; }
+
     .story-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
     .story-vignette {
       position: absolute; inset: 0; z-index: 2;
