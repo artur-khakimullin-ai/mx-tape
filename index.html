@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">   
+<html lang="ru">    
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -152,16 +152,25 @@
 <script>
   let lang = 'ru';
   let userState = { xp: 0, level: 1, ufa: 40, lit: 50, tech: 35, cap: 50 };
-  const mkArt = (c1, c2, lbl) => "data:image/svg+xml;utf8," + encodeURIComponent(
-    `<svg xmlns='http://w3.org' width='900' height='360' viewBox='0 0 900 360'>
-      <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/></linearGradient></defs>
-      <rect width='900' height='360' fill='url(#g)'/>
-      <circle cx='720' cy='90' r='110' fill='#D97757' fill-opacity='0.22'/>
-      <path d='M0 270 Q 250 190 520 260 T 900 220 L 900 360 L 0 360 Z' fill='#141413' fill-opacity='0.45'/>
-      <text x='36' y='325' fill='#FAF9F5' font-family='Georgia, serif' font-size='20' opacity='0.88'>${lbl}</text>
-    </svg>`
-  );
-
+  const mkArt = (c1, c2, lbl) => {
+    const cv = document.createElement('canvas');
+    cv.width = 900; cv.height = 360;
+    const ctx = cv.getContext('2d');
+    const grd = ctx.createLinearGradient(0, 0, 900, 360);
+    grd.addColorStop(0, c1); grd.addColorStop(1, c2);
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, 900, 360);
+    ctx.fillStyle = 'rgba(217, 119, 87, 0.24)';
+    ctx.beginPath(); ctx.arc(720, 95, 110, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(20, 20, 19, 0.45)';
+    ctx.fillRect(0, 250, 900, 110);
+    ctx.fillStyle = '#FAF9F5'; ctx.font = '600 20px Georgia, serif';
+    ctx.fillText(lbl, 36, 315);
+    return cv.toDataURL('image/webp', 0.85);
+  };
+  const CARDS = [
+    {
+      id: 1, tag: 'ufa', author: 'Азат К. • Уфа', badge: 'Видео-портал • 15 сек (1.8 МБ)',
+      photo: mkArt('#2B2623', '#5E4B41', 'Уфа • Туман над рекой Белой • 2.5D-слепок'),
       title: 'Ночной туман над Белой и подземные ходы старой Уфы',
       preview: 'Короткий 15-секундный фрагмент у Монумента Дружбы открывает архивную карту закрытых купеческих подвалов XIX века.',
       hasVideo: true, videoNote: 'Сжатый поток WebM 720p • Нажмите, чтобы войти в текст',
@@ -170,7 +179,7 @@
     },
     {
       id: 2, tag: 'step', author: 'Лиза В. • Свайп-новелла', badge: 'MX-Step • 3 ветки',
-      photo: _u + '1515162816999-a0c47dc192f7?auto=format&fit=crop&w=900&q=80',
+      photo: mkArt('#1F2421', '#495850', 'Ночной экспресс • Свайп-новелла MX-Step'),
       title: 'Ночной поезд «Уфа — Москва»: разговор в купе №4',
       preview: 'Интерактивная сцена: попутчик оставляет на столе рукопись без имени. Ваш выбор реплики меняет развязку истории.',
       hasVideo: false,
@@ -190,7 +199,8 @@
     },
     {
       id: 4, tag: 'bridge', author: 'Марк Д. • Архив', badge: 'Искровой шлюз • 5 Искр',
-      photo: _u + '1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
+      photo: mkArt('#141413', '#7C3F2C', 'Индустриальный горизонт • Архив WebP'),
+
       title: 'Коллекция: Ночной киберпанк индустриальных окраин (12 кадров WebP)',
       preview: 'Первые 3 кадра открыты для всех по принципу «первый среди равных». Полный архив доступен за 5 Искр.',
       hasVideo: false, sparks: 5,
