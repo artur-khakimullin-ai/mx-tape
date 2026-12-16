@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">     
+<html lang="ru">      
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,103 +42,97 @@
     }
     .pill-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     .tape-grid {
-      max-width: 1120px; margin: 0 auto;
-      display: grid; grid-template-columns: 10% 80% 10%;
-      min-height: 100vh; position: relative;
+      max-width: 1220px; margin: 0 auto;
+      display: grid; grid-template-columns: 18% 64% 18%;
+      min-height: 100vh; position: relative; transition: grid-template-columns 0.35s ease;
     }
     .side-stream {
-      padding: 18px 6px; opacity: 0.42; transition: opacity 0.3s, transform 0.1s linear;
-      display: flex; flex-direction: column; gap: 28px; align-items: center;
-      pointer-events: auto;
+      padding: 16px 8px; opacity: 0.72; transition: opacity 0.3s, background 0.3s;
+      display: flex; flex-direction: column; gap: 12px; cursor: pointer;
+      border-left: 1px solid transparent; border-right: 1px solid transparent;
     }
-    .side-stream:hover { opacity: 0.92; }
-    body.quiet-mode .side-stream { opacity: 0; pointer-events: none; }
-    body.quiet-mode .tape-grid { grid-template-columns: 0% 100% 0%; max-width: 760px; }
-    .card-photo {
-      width: 100%; height: 230px; object-fit: cover; border-radius: 10px;
-      border: 1px solid var(--border-light); margin-bottom: 14px; display: block;
+    .side-stream:hover { opacity: 1; background: rgba(242, 240, 233, 0.55); }
+    .side-label {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--text-muted); font-weight: 700; text-align: center; padding-bottom: 4px;
     }
+    .friend-pill {
+      background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px;
+      padding: 8px; display: flex; flex-direction: column; align-items: center; text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .friend-pill.live { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .avatar-ring {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--bg-subtle);
+      border: 2px solid var(--border-light); display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-weight: 700; font-size: 14px; color: var(--text-main); margin-bottom: 5px;
+    }
+    .friend-pill.live .avatar-ring { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .friend-name { font-size: 11.5px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .friend-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
+    .snippet-card {
+      background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px;
+      padding: 10px; font-size: 11.5px; line-height: 1.4; color: var(--text-main);
+    }
+    .snippet-card.event { border-color: var(--accent); background: var(--accent-soft); }
+    .snippet-thumb { width: 100%; height: 54px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; }
+    .snippet-quote { font-family: Georgia, serif; font-style: italic; color: var(--text-main); }
+    .snippet-meta { font-size: 10px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+    body.expand-left .tape-grid { grid-template-columns: 100% 0% 0%; max-width: 780px; }
+    body.expand-left .center-stream, body.expand-left #rightStream { display: none; }
+    body.expand-right .tape-grid { grid-template-columns: 0% 0% 100%; max-width: 780px; }
+    body.expand-right .center-stream, body.expand-right #leftStream { display: none; }
+    body.quiet-mode .side-stream { display: none; }
+    body.quiet-mode .tape-grid { grid-template-columns: 100%; max-width: 760px; }
+    .card-photo { width: 100%; height: 230px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-light); margin-bottom: 14px; display: block; }
+    .center-stream { padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; padding: 20px; transition: border-color 0.2s; }
+    .card:hover { border-color: var(--accent); }
+    .card-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .tag-echo { background: var(--bg-subtle); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+    .card h2 { font-family: Georgia, serif; font-size: 19px; line-height: 1.3; margin-bottom: 10px; }
+    .card p { font-size: 14.5px; color: var(--text-muted); margin-bottom: 14px; }
+    .video-portal { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .action-btn { background: var(--accent-soft); border: 1px solid #F3D1C6; color: var(--accent); font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+    .report-link { font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer; text-decoration: underline; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(20, 20, 19, 0.55); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .artifact-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; max-width: 620px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto; }
+    .step-choice { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; font-size: 14px; cursor: pointer; color: var(--text-main); }
+    .step-choice:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .compass-bar { height: 6px; background: var(--bg-subtle); border-radius: 4px; overflow: hidden; margin: 6px 0 12px; }
+    .compass-fill { height: 100%; background: var(--accent); width: 25%; transition: width 0.3s; }
+    @keyframes alivePortrait {
+      0%, 100% { transform: scale(1) translateY(0px); box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.25); }
+      50% { transform: scale(1.07) translateY(-1.5px); box-shadow: 0 0 0 5px rgba(217, 119, 87, 0); }
+    }
+    .friend-pill.live .avatar-ring { animation: alivePortrait 4.2s ease-in-out infinite; }
+    .avatar-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    @media (max-width: 720px) { .tape-grid { grid-template-columns: 22% 56% 22%; } .center-stream { padding: 12px 8px; } .side-stream { padding: 12px 4px; } }
   </style>
-  <style>
-  .center-stream { padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; }
 
-  .card {
-    background: var(--bg-card); border: 1px solid var(--border-light);
-    border-radius: 14px; padding: 20px; transition: border-color 0.2s, transform 0.15s;
-  }
-  .card:hover { border-color: var(--accent); }
-  .card-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
-  .tag-echo { background: var(--bg-subtle); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
-  .card h2 { font-family: Georgia, serif; font-size: 19px; line-height: 1.3; margin-bottom: 10px; }
-  .card p { font-size: 14.5px; color: var(--text-muted); margin-bottom: 14px; }
-  .video-portal {
-    background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px;
-    padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
-  }
-  .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .action-btn {
-    background: var(--accent-soft); border: 1px solid #F3D1C6; color: var(--accent);
-    font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; cursor: pointer;
-  }
-  .report-link { font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer; text-decoration: underline; }
-  .side-beacon {
-    writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 600;
-    color: var(--text-muted); border: 1px solid var(--border-light); background: var(--bg-card);
-    padding: 10px 4px; border-radius: 8px; cursor: pointer; text-align: center;
-  }
-  .side-beacon.event { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(20, 20, 19, 0.55);
-    z-index: 100; justify-content: center; align-items: center; padding: 16px;
-  }
-  .modal-bg.open { display: flex; }
-  .artifact-box {
-    background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px;
-    max-width: 620px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto;
-  }
-  .step-choice {
-    display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 14px;
-    background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px;
-    font-size: 14px; cursor: pointer; color: var(--text-main);
-  }
-  .step-choice:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .compass-bar { height: 6px; background: var(--bg-subtle); border-radius: 4px; overflow: hidden; margin: 6px 0 12px; }
-  .compass-fill { height: 100%; background: var(--accent); width: 25%; transition: width 0.3s; }
-  @media (max-width: 600px) {
-    .tape-grid { grid-template-columns: 12% 76% 12%; }
-    .center-stream { padding: 12px 8px; }
-  }
-</style>
+
 </head>
 <body>
 <header>
+<header>
   <div class="brand">mx-<span>tape</span></div>
   <div class="controls">
+    <button class="pill-btn active" id="btnBack" style="display:none;" onclick="resetColumns()">← На перекрёсток</button>
     <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
     <button class="pill-btn" id="btnQuiet" onclick="toggleQuiet()">Тихий холст</button>
-    <button class="pill-btn" id="btnImport" onclick="openImport()">+ Архив</button>
+    <button class="pill-btn" id="btnFaq" onclick="openFaq()">FAQ</button>
     <button class="pill-btn" id="btnCompass" style="display:none;" onclick="openCompass()">Компас • Ур. <span id="lvlNum">1</span></button>
     <button class="pill-btn" id="btnLang" onclick="toggleLang()">RU / EN</button>
   </div>
 </header>
-
 <div class="tape-grid">
-  <aside class="side-stream" id="leftStream">
-    <div class="side-beacon" onclick="filterByTag('all')">Вся лента</div>
-    <div class="side-beacon" onclick="filterByTag('ufa')">Уфа • Центр</div>
-
-    <div class="side-beacon" onclick="filterByTag('online')">В сети: 14</div>
-    <div class="side-beacon" onclick="filterByTag('echo')">Эхо локаций</div>
-  </aside>
-
+  <aside class="side-stream" id="leftStream" onclick="expandColumn('left')"></aside>
   <main class="center-stream" id="feedContainer"></main>
-
-  <aside class="side-stream" id="rightStream">
-    <div class="side-beacon event" onclick="openEventModal()">Событие • 19:30</div>
-    <div class="side-beacon" onclick="filterByTag('bridge')">Мост знаний</div>
-    <div class="side-beacon" onclick="filterByTag('step')">Новеллы</div>
-  </aside>
+  <aside class="side-stream" id="rightStream" onclick="expandColumn('right')"></aside>
 </div>
+
 
 <div class="modal-bg" id="artifactModal" onclick="if(event.target===this) closeModal()">
   <div class="artifact-box">
@@ -171,53 +165,59 @@
     ctx.fillText(lbl, 36, 315);
     return cv.toDataURL('image/webp', 0.85);
   };
+  const FRIENDS = [
+    { ini: 'АК', name: 'Азат К.', status: 'Гуляет у Белой • 2 мин', live: true, cardId: 1 },
+    { ini: 'ЛВ', name: 'Лиза В.', status: 'Читает в поезде', live: true, cardId: 2 },
+    { ini: 'ТР', name: 'Тимур Р.', status: 'Был вечером • Уфа', live: false, cardId: 3 },
+    { ini: 'МД', name: 'Марк Д.', status: 'Снимает ночной город', live: true, cardId: 4 }
+  ];
   const CARDS = [
     {
-      id: 1, tag: 'ufa', author: 'Азат К. • Уфа', badge: 'Видео-портал • 15 сек (1.8 МБ)',
-      photo: mkArt('#2B2623', '#5E4B41', 'Уфа • Туман над рекой Белой • 2.5D-слепок'),
+      id: 1, tag: 'ufa', author: 'Азат К. • Уфа', badge: 'Видео-заметка • 15 сек',
+      photo: mkArt('#2B2623', '#5E4B41', 'Уфа • Туман над рекой Белой'),
       title: 'Ночной туман над Белой и подземные ходы старой Уфы',
-      preview: 'Короткий 15-секундный фрагмент у Монумента Дружбы открывает архивную карту закрытых купеческих подвалов XIX века.',
-      hasVideo: true, videoNote: 'Сжатый поток WebM 720p • Нажмите, чтобы войти в текст',
-      fullText: 'Под улицей Октябрьской революции и старой частью Уфы до сих пор сохранились кирпичные своды XIX века. В отличие от массовых путеводителей, эти маршруты связывали пристань на Белой с торговыми рядами. Задержка на этой карточке открывает вам доступ к карте локальных встреч краеведов.',
-      why: 'Показано по локальному гео-маркеру (Уфа) и высокой глубине чтения.'
+      preview: 'Короткий фрагмент у Монумента Дружбы открывает архивную карту закрытых купеческих подвалов XIX века.',
+      hasVideo: true, videoNote: 'Видео-история • Нажмите, чтобы войти в рассказ',
+      fullText: 'Под улицей Октябрьской революции и старой частью Уфы до сих пор сохранились кирпичные своды XIX века. Эти маршруты связывали пристань на Белой с торговыми рядами.',
+      why: 'Рядом на этой улице: 6 человек из вашего круга'
     },
     {
-      id: 2, tag: 'step', author: 'Лиза В. • Свайп-новелла', badge: 'MX-Step • 3 ветки',
-      photo: mkArt('#1F2421', '#495850', 'Ночной экспресс • Свайп-новелла MX-Step'),
+      id: 2, tag: 'step', author: 'Лиза В. • Сюжет с выбором', badge: 'Интерактивная история',
+      photo: mkArt('#1F2421', '#495850', 'Ночной поезд • Сюжет с выбором'),
       title: 'Ночной поезд «Уфа — Москва»: разговор в купе №4',
-      preview: 'Интерактивная сцена: попутчик оставляет на столе рукопись без имени. Ваш выбор реплики меняет развязку истории.',
+      preview: 'Попутчик оставляет на столе рукопись без имени. Ваш выбор реплики меняет развязку истории.',
       hasVideo: false,
       choices: [
-        { q: 'Открыть первую страницу рукописи', a: 'На полях карандашом выведена схема маршрута, совпадающая с вашей текущей остановкой. Вы получили +15 к глубине погружения.' },
-        { q: 'Спросить попутчика напрямую', a: '«Тексты не нуждаются в авторе, если они попадают в нужный ритм», — отвечает он и выходит на ночном полустанке.' }
+        { q: 'Открыть первую страницу рукописи', a: 'На полях карандашом выведена схема маршрута, совпадающая с вашей текущей остановкой.' },
+        { q: 'Спросить попутчика напрямую', a: '«Тексты не нуждаются в авторе, если они попадают в нужный ритм», — отвечает он и выходит на полустанке.' }
       ],
-      why: 'Мост знаний: переход от короткого чтения к интерактивному соучастию.'
+      why: 'Сейчас читают ещё 4 человека'
     },
     {
-      id: 3, tag: 'echo', author: 'Тимур Р. • Оффлайн', badge: 'Эхо локации (Призрак • 48 КБ)',
-      title: 'Почему тихие интерфейсы побеждают рекламные комбайны',
-      preview: 'Автор сейчас вне сети, но браузерный слепок сохранил ключевые тезисы о детерминированных алгоритмах без спама.',
+      id: 3, tag: 'echo', author: 'Тимур Р. • Заметка', badge: 'Сохранено в архиве',
+      title: 'Почему тихие улицы побеждают шумные рынки',
+      preview: 'Автор сейчас отдыхает, но его вечерняя заметка о спокойных пространствах без рекламы открыта для чтения.',
       hasVideo: false,
-      fullText: 'Когда платформа зарабатывает на прямом обмене ценностью, а не на рекламных баннерах, ей не нужно удерживать человека в тревожном скролле. Алгоритм работает как спокойный навигатор, подбирая собеседников по близости мышления и словарного богатства.',
-      why: 'Подобрано по индексу когнитивной сложности (TTR > 0.82).'
+      fullText: 'Когда пространство создано для неспешной прогулки и живого разговора, здесь не нужны кричащие вывески. Люди находят друг друга по совпадению мыслей и ритма.',
+      why: 'Близко по духу вашему кругу'
     },
     {
-      id: 4, tag: 'bridge', author: 'Марк Д. • Архив', badge: 'Искровой шлюз • 5 Искр',
-      photo: mkArt('#141413', '#7C3F2C', 'Индустриальный горизонт • Архив WebP'),
-
-      title: 'Коллекция: Ночной киберпанк индустриальных окраин (12 кадров WebP)',
-      preview: 'Первые 3 кадра открыты для всех по принципу «первый среди равных». Полный архив доступен за 5 Искр.',
+      id: 4, tag: 'bridge', author: 'Марк Д. • Фотосерия', badge: 'Закрытый клуб • 5 Искр',
+      photo: mkArt('#141413', '#7C3F2C', 'Ночной горизонт • Фотосерия'),
+      title: 'Коллекция: Ночной свет индустриальных окраин (12 кадров)',
+      preview: 'Первые 3 кадра открыты для всех по принципу «первый среди равных». Полная серия доступна за 5 Искр.',
       hasVideo: false, sparks: 5,
-      fullText: 'Доступ к закрытой серии открыт. Все 12 кадров сжаты в формат WebP (общий вес 1.4 МБ) и сохранены в локальном сейфе вашего браузера.',
-      why: 'Соответствует вашему индексу комфортного чека без визуального расслоения.'
+      fullText: 'Доступ к закрытой серии открыт. Все 12 кадров сохранены в вашей личной коллекции.',
+      why: 'Открыто для участников круга'
     }
   ];
-
   window.addEventListener('scroll', () => {
+    if (document.body.className) return;
     const y = window.scrollY;
-    document.getElementById('leftStream').style.transform = `translateY(${y * -0.18}px)`;
-    document.getElementById('rightStream').style.transform = `translateY(${y * 0.22}px)`;
+    document.getElementById('leftStream').style.transform = `translateY(${y * -0.14}px)`;
+    document.getElementById('rightStream').style.transform = `translateY(${y * 0.16}px)`;
   });
+
   function renderFeed(filter = 'all') {
     const box = document.getElementById('feedContainer');
     const list = filter === 'all' ? CARDS : CARDS.filter(c => c.tag === filter);
@@ -313,25 +313,59 @@
     closeModal(); renderFeed();
   }
   function reportCard(id) { alert('Жалоба зафиксирована. При наборе 3 сигналов координатор отзовёт ключ доступа локации.'); }
+  function renderSideStreams() {
+    document.getElementById('leftStream').innerHTML = `<div class="side-label">Круг</div>` + FRIENDS.map(f => `
+      <div class="friend-pill ${f.live ? 'live' : ''}" onclick="event.stopPropagation(); openCard(${f.cardId})">
+        <div class="avatar-ring">${f.ini}</div>
+        <div class="friend-name">${f.name}</div>
+        <div class="friend-sub">${f.status}</div>
+      </div>`).join('');
+    document.getElementById('rightStream').innerHTML = `<div class="side-label">Витрина</div>
+      <div class="snippet-card event" onclick="event.stopPropagation(); openEventModal()">
+        <div class="snippet-quote">«Вечерняя встреча в Уфе • 19:30»</div>
+        <div class="snippet-meta">14 человек рядом</div>
+      </div>` + CARDS.filter(c => c.photo).map(c => `
+      <div class="snippet-card" onclick="event.stopPropagation(); openCard(${c.id})">
+        <img src="${c.photo}" class="snippet-thumb" alt="">
+        <div class="snippet-quote">«${c.title.slice(0, 48)}...»</div>
+        <div class="snippet-meta">${c.author.split('•')[0]}</div>
+      </div>`).join('');
+  }
+  function expandColumn(side) {
+    if (document.body.classList.contains('expand-' + side)) return;
+    document.body.className = 'expand-' + side;
+    document.getElementById('leftStream').style.transform = 'none';
+    document.getElementById('rightStream').style.transform = 'none';
+    document.getElementById('btnBack').style.display = 'inline-block';
+  }
+  function resetColumns() {
+    document.body.className = '';
+    document.getElementById('btnBack').style.display = 'none';
+  }
+  function openFaq() {
+    document.getElementById('modalBadge').innerText = 'О пространстве mx-tape';
+    document.getElementById('modalTitle').innerText = 'Как устроена эта прогулка (FAQ)';
+    document.getElementById('modalBody').innerHTML = `
+      <p style="margin-bottom:10px;"><b>1. Три потока (Перекрёсток):</b> Слева — живые статусы и истории вашего круга; в центре — глубокие рассказы и ветвящиеся сюжеты; справа — свежие кадры друзей и городские события. Нажмите на любую боковую витрину, чтобы раскрыть её на весь экран.</p>
+      <p style="margin-bottom:10px;"><b>2. Умный навигатор без спама:</b> Алгоритм на базе байесовских вероятностей и лингвистического анализа (TTR) подбирает «мосты знаний» и городские встречи по резонансу внимания, а не за рекламный бюджет.</p>
+      <p style="margin-bottom:10px;"><b>3. Автосжатие и сохранность (Zero Cloud):</b> Фотографии автоматически сжимаются в WebP прямо в вашем браузере (~150 КБ), а резервные слепки хранятся на вашем устройстве.</p>
+      <p><b>4. Принцип «Первый среди равных»:</b> Никаких VIP-рамок и визуального расслоения — все авторы равны, а платные двери подстраиваются под комфортный ритм каждого.</p>`;
+    document.getElementById('artifactModal').classList.add('open');
+  }
   function closeModal() { document.getElementById('artifactModal').classList.remove('open'); }
-
-  function toggleQuiet() { document.body.classList.toggle('quiet-mode'); document.getElementById('btnQuiet').classList.toggle('active'); }
-  function filterByTag(t) { renderFeed(t); }
+  function toggleQuiet() {
+    resetColumns();
+    document.body.classList.toggle('quiet-mode');
+    document.getElementById('btnQuiet').classList.toggle('active');
+  }
+  function filterByTag(t) { resetColumns(); renderFeed(t); }
   function toggleLang() {
     lang = lang === 'ru' ? 'en' : 'ru';
     document.getElementById('btnQuiet').innerText = lang === 'ru' ? 'Тихий холст' : 'Quiet Canvas';
-    document.getElementById('btnImport').innerText = lang === 'ru' ? '+ Архив' : '+ Import';
   }
-  const savedVault = MXMedia.getVault();
-  savedVault.forEach((v, i) => {
-    CARDS.unshift({
-      id: 100 + i, tag: 'ufa', author: MXBayes.state.mxId + ' • Локация',
-      badge: `Призрак • ${v.phantomKb} КБ (сжато из ${v.fullKb} КБ)`,
-      photo: v.fullUrl, title: v.title, preview: 'Создано на устройстве с автосжатием WebP.',
-      fullText: v.title, why: 'Локальный сейф автора (Zero Cloud).'
-    });
-  });
+  renderSideStreams();
   renderFeed();
+
 </script>
 </body>
 </html>
