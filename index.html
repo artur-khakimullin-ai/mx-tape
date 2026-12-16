@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">               
+<html lang="ru">                
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -208,7 +208,7 @@
       <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
       <button class="pill-btn" id="btnQuiet" onclick="toggleQuiet()">Тихий</button>
       <button class="pill-btn" id="btnFaq" onclick="openFaq()">FAQ</button>
-      <button class="pill-btn" id="btnCompass" style="display:none;" onclick="openCompass()">Ур. <span id="lvlNum">1</span></button>
+      <button class="pill-btn" id="btnSearch" onclick="openSearch()">Поиск</button>
       <button class="pill-btn" id="btnLang" onclick="toggleLang()">RU/EN</button>
     </div>
   </div>
@@ -362,11 +362,9 @@
   function addXP(pts, topic) {
     userState.xp += pts;
     if (topic && userState[topic] !== undefined) userState[topic] = Math.min(100, userState[topic] + 15);
-    const newLvl = Math.min(4, Math.floor(userState.xp / 20) + 1);
-    if (newLvl > userState.level) userState.level = newLvl;
-    document.getElementById('lvlNum').innerText = userState.level;
-    if (userState.xp >= 15) document.getElementById('btnCompass').style.display = 'inline-block';
+    userState.level = Math.min(4, Math.floor(userState.xp / 20) + 1);
   }
+
   let storyStep = 0;
   function openCard(id) {
     const c = CARDS.find(x => x.id === id);
@@ -432,16 +430,38 @@
     document.getElementById('modalBody').innerHTML = `<p>Рекомендовано без рекламы: 14 человек из вашего интеллектуального контура задержали взгляд на этой теме более 6 секунд.</p><button class="action-btn" style="margin-top:14px;" onclick="closeModal()">Зафиксировать в памяти MX-Memory</button>`;
     document.getElementById('artifactModal').classList.add('open');
   }
-  function openCompass() {
-    document.getElementById('modalBadge').innerText = 'Когнитивный компас • Уровень ' + userState.level;
-    document.getElementById('modalTitle').innerText = 'Ваш прозрачный профиль резонанса';
+  function openSearch() {
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('modalTitle').style.display = 'block';
+    document.getElementById('modalBadge').style.display = 'inline-block';
+    document.getElementById('modalBadge').innerText = 'Смысловой поиск • Квинтуплеты';
+    document.getElementById('modalTitle').innerText = 'Поиск по ситуациям и смыслам';
     document.getElementById('modalBody').innerHTML = `
-      <div>Локальный контур (Уфа): ${userState.ufa}%</div><div class="compass-bar"><div class="compass-fill" style="width:${userState.ufa}%"></div></div>
-      <div>Глубина историй и литературы: ${userState.lit}%</div><div class="compass-bar"><div class="compass-fill" style="width:${userState.lit}%"></div></div>
-      <div>Инженерный и цифровой контур: ${userState.tech}%</div><div class="compass-bar"><div class="compass-fill" style="width:${userState.tech}%"></div></div>
-      <p style="font-size:13px; color:var(--text-muted);">Вы сами управляете весами своей ленты. Нажмите сброс, чтобы обновить гипотезы Байеса.</p>`;
+      <input id="searchQ" type="text" placeholder="Опишите ситуацию (например: своды под рекой в Уфе)..." style="width:100%;padding:10px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:10px;" oninput="runSemanticSearch()">
+      <div id="searchResults" style="display:flex;flex-direction:column;gap:8px;"></div>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  async function runSemanticSearch() {
+    const q = document.getElementById('searchQ').value.trim().toLowerCase();
+    const resBox = document.getElementById('searchResults');
+    if (!q) { resBox.innerHTML = ''; return; }
+    const stems = q.split(/\s+/).filter(w => w.length > 2).map(w => w.slice(0, -2));
+    let found = CARDS.filter(c => {
+      const hay = (c.title + ' ' + c.preview + ' ' + (c.fullText || '')).toLowerCase();
+      return stems.some(s => hay.includes(s));
+    }).map(c => ({ id: c.id, title: c.title, preview: c.preview }));
+    if (API_BASE) {
+      try {
+        const r = await fetch(API_BASE + '/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q }) });
+        const d = await r.json();
+        if (d.results) found = [...d.results, ...found];
+      } catch (e) {}
+    }
+    resBox.innerHTML = found.length
+      ? found.slice(0, 6).map(item => `<div class="step-choice" onclick="openCard(${item.id})"><b>${item.title}</b><div style="font-size:12px;color:var(--text-muted);">${item.preview}</div></div>`).join('')
+      : '<div style="font-size:13px;color:var(--text-muted);">Совпадений по смысловому контуру пока не найдено.</div>';
+  }
+
   function openImport() {
     document.getElementById('modalBadge').innerText = 'Шлюз-импортёр (1 клик)';
     document.getElementById('modalTitle').innerText = 'Бесшовный перенос из ВКонтакте и Telegram';
