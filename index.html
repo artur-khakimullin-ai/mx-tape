@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">           
+<html lang="ru">            
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -132,8 +132,10 @@
     .center-stream { padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; }
     .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; padding: 20px; transition: border-color 0.2s; }
     .card:hover { border-color: var(--accent); }
-    .card-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
-    .tag-echo { background: var(--bg-subtle); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; white-space: nowrap; }
+    .card-meta span:first-child { overflow: hidden; text-overflow: ellipsis; }
+    .tag-echo { background: var(--bg-subtle); padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+
     .card h2 { font-family: Georgia, serif; font-size: 19px; line-height: 1.3; margin-bottom: 10px; }
     .card p { font-size: 14.5px; color: var(--text-muted); margin-bottom: 14px; }
     .video-portal { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
@@ -143,9 +145,33 @@
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(20, 20, 19, 0.55); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
     .modal-bg.open { display: flex; }
     .artifact-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; max-width: 620px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto; transition: all 0.25s ease; }
-    .artifact-box.fullscreen-story { max-width: 100%; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; border: none; padding: 18px 20px 60px; }
-    .artifact-box.fullscreen-story .card-photo { height: 46vh; max-height: 440px; }
+    .artifact-box.fullscreen-story {
+      position: relative; max-width: 100%; width: 100vw; height: 100vh; max-height: 100vh;
+      border-radius: 0; border: none; padding: 0; background: #141413; color: #FAF9F5; overflow: hidden;
+    }
+    .story-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    .story-vignette {
+      position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(180deg, rgba(20,20,19,0.45) 0%, rgba(20,20,19,0.15) 35%, rgba(20,20,19,0.88) 68%, rgba(20,20,19,0.98) 100%);
+    }
+    .story-hud {
+      position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 16px 16px 26px; overflow-y: auto;
+    }
+    .story-panel {
+      background: rgba(20, 20, 19, 0.78); backdrop-filter: blur(12px);
+      border: 1px solid rgba(217, 119, 87, 0.65); border-radius: 16px; padding: 16px;
+      box-shadow: 0 0 24px rgba(217, 119, 87, 0.25), inset 0 0 12px rgba(217, 119, 87, 0.08);
+    }
+    .story-panel .step-choice {
+      background: rgba(250, 249, 245, 0.07); border: 1px solid rgba(217, 119, 87, 0.55);
+      color: #FAF9F5; box-shadow: 0 0 10px rgba(217, 119, 87, 0.14);
+    }
+    .story-panel .step-choice:hover, .story-panel .step-choice:active {
+      background: rgba(217, 119, 87, 0.28); border-color: #D97757; box-shadow: 0 0 16px rgba(217, 119, 87, 0.4);
+    }
     .close-x { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-subtle); color: var(--text-main); font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
     .close-x:hover { border-color: var(--accent); color: var(--accent); }
     .step-choice { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; font-size: 14px; cursor: pointer; color: var(--text-main); }
     .step-choice:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -344,15 +370,18 @@
     storyStep = 0;
     const box = document.getElementById('artifactBox');
     const badgeEl = document.getElementById('modalBadge');
-    document.getElementById('modalTitle').innerText = c.title;
+    const titleEl = document.getElementById('modalTitle');
     if (c.choices) {
       box.classList.add('fullscreen-story');
       badgeEl.style.display = 'none';
+      titleEl.style.display = 'none';
       renderStoryStep(c, 0, c.preview);
     } else {
       box.classList.remove('fullscreen-story');
       badgeEl.style.display = 'inline-block';
+      titleEl.style.display = 'block';
       badgeEl.innerText = c.badge;
+      titleEl.innerText = c.title;
       const imgHtml = c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo">` : '';
       document.getElementById('modalBody').innerHTML = `${imgHtml}<p>${c.fullText}</p><p style="margin-top:12px; font-size:12px; color:var(--text-muted);">${c.why}</p>`;
     }
@@ -361,14 +390,26 @@
   function renderStoryStep(c, stepIdx, narrative) {
     const frames = c.frames || (c.photo ? [c.photo] : []);
     const curImg = frames[stepIdx % Math.max(1, frames.length)] || '';
-    const imgTag = curImg ? `<img src="${curImg}" class="card-photo" alt="">` : '';
     const isEnd = frames.length > 1 && stepIdx >= frames.length - 1;
     const btns = isEnd
-      ? `<button class="action-btn" style="margin-top:14px;" onclick="closeModal()">&#8592; Вернуться на главную страницу</button>`
-      : c.choices.map((ch, i) => `<button class="step-choice" onclick="nextStoryStep(${c.id}, ${i})">${ch.q}</button>`).join('') +
-        `<button class="pill-btn" style="margin-top:16px; width:auto; padding:0 14px;" onclick="closeModal()">&#8592; На главную</button>`;
-    document.getElementById('modalBody').innerHTML = `${imgTag}<p style="margin-bottom:14px;">${narrative}</p>${btns}`;
+      ? `<button class="action-btn" style="width:100%; margin-top:10px;" onclick="closeModal()">&#8592; Вернуться на главную страницу</button>`
+      : c.choices.map((ch, i) => `<button class="step-choice" onclick="nextStoryStep(${c.id}, ${i})">${ch.q}</button>`).join('');
+    document.getElementById('modalBody').innerHTML = `
+      <img src="${curImg}" class="story-bg-img" alt="">
+      <div class="story-vignette"></div>
+      <div class="story-hud">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="pill-btn" style="width:auto; padding:0 12px; background:rgba(20,20,19,0.75); color:#FAF9F5; border-color:rgba(217,119,87,0.6);" onclick="closeModal()">&#8592; На главную</button>
+          <button class="close-x" style="background:rgba(20,20,19,0.75); color:#FAF9F5; border-color:rgba(217,119,87,0.6);" onclick="closeModal()">&#10005;</button>
+        </div>
+        <div class="story-panel">
+          <div style="font-family:Georgia, serif; font-size:18px; font-weight:700; margin-bottom:6px; color:#FAF9F5;">${c.title}</div>
+          <p style="font-size:14px; line-height:1.5; color:#E5E2D9; margin-bottom:10px;">${narrative}</p>
+          ${btns}
+        </div>
+      </div>`;
   }
+
   function nextStoryStep(id, choiceIdx) {
     const c = CARDS.find(x => x.id === id);
     addXP(20, 'lit');
