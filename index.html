@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">          
+<html lang="ru">           
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -142,7 +142,11 @@
     .report-link { font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer; text-decoration: underline; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(20, 20, 19, 0.55); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .artifact-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; max-width: 620px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto; }
+    .artifact-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; max-width: 620px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto; transition: all 0.25s ease; }
+    .artifact-box.fullscreen-story { max-width: 100%; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; border: none; padding: 18px 20px 60px; }
+    .artifact-box.fullscreen-story .card-photo { height: 46vh; max-height: 440px; }
+    .close-x { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-subtle); color: var(--text-main); font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .close-x:hover { border-color: var(--accent); color: var(--accent); }
     .step-choice { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 14px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; font-size: 14px; cursor: pointer; color: var(--text-main); }
     .step-choice:hover { border-color: var(--accent); background: var(--accent-soft); }
     .compass-bar { height: 6px; background: var(--bg-subtle); border-radius: 4px; overflow: hidden; margin: 6px 0 12px; }
@@ -187,15 +191,16 @@
 
 
 <div class="modal-bg" id="artifactModal" onclick="if(event.target===this) closeModal()">
-  <div class="artifact-box">
+  <div class="artifact-box" id="artifactBox">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <span id="modalBadge" class="tag-echo">Артефакт</span>
-      <button class="pill-btn" onclick="closeModal()">Закрыть</button>
+      <span id="modalBadge" class="tag-echo"></span>
+      <button class="close-x" onclick="closeModal()" aria-label="Закрыть">&#10005;</button>
     </div>
     <h2 id="modalTitle" style="font-family:Georgia, serif; margin-bottom:10px;"></h2>
     <div id="modalBody" style="font-size:15px; line-height:1.7; color:var(--text-main);"></div>
   </div>
 </div>
+
 <script src="media_compressor.js"></script>
 <script src="bayes_engine.js"></script>
 <script>
@@ -331,30 +336,47 @@
     document.getElementById('lvlNum').innerText = userState.level;
     if (userState.xp >= 15) document.getElementById('btnCompass').style.display = 'inline-block';
   }
+  let storyStep = 0;
   function openCard(id) {
     const c = CARDS.find(x => x.id === id);
     if (!c) return;
     addXP(15, c.tag);
-    document.getElementById('modalBadge').innerText = c.badge;
+    storyStep = 0;
+    const box = document.getElementById('artifactBox');
+    const badgeEl = document.getElementById('modalBadge');
     document.getElementById('modalTitle').innerText = c.title;
     if (c.choices) {
-      const startImg = c.photo ? `<img id="stepFrameImg" src="${c.photo}" class="card-photo" alt="">` : '';
-      document.getElementById('modalBody').innerHTML = `${startImg}<p style="margin-bottom:12px;">${c.preview}</p>` +
-        c.choices.map((ch, idx) => `<button class="step-choice" onclick="pickStep(${c.id}, ${idx})">${ch.q}</button>`).join('') +
-        `<div id="stepResult" style="margin-top:14px; font-weight:600; color:var(--green);"></div>`;
+      box.classList.add('fullscreen-story');
+      badgeEl.style.display = 'none';
+      renderStoryStep(c, 0, c.preview);
     } else {
+      box.classList.remove('fullscreen-story');
+      badgeEl.style.display = 'inline-block';
+      badgeEl.innerText = c.badge;
       const imgHtml = c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo">` : '';
       document.getElementById('modalBody').innerHTML = `${imgHtml}<p>${c.fullText}</p><p style="margin-top:12px; font-size:12px; color:var(--text-muted);">${c.why}</p>`;
     }
     document.getElementById('artifactModal').classList.add('open');
   }
-  function pickStep(id, idx) {
-    const c = CARDS.find(x => x.id === id);
-    const ch = c.choices[idx];
-    addXP(20, 'lit');
-    if (ch.img && document.getElementById('stepFrameImg')) document.getElementById('stepFrameImg').src = ch.img;
-    document.getElementById('stepResult').innerText = ch.a;
+  function renderStoryStep(c, stepIdx, narrative) {
+    const frames = c.frames || (c.photo ? [c.photo] : []);
+    const curImg = frames[stepIdx % Math.max(1, frames.length)] || '';
+    const imgTag = curImg ? `<img src="${curImg}" class="card-photo" alt="">` : '';
+    const isEnd = frames.length > 1 && stepIdx >= frames.length - 1;
+    const btns = isEnd
+      ? `<button class="action-btn" style="margin-top:14px;" onclick="closeModal()">&#8592; Вернуться на главную страницу</button>`
+      : c.choices.map((ch, i) => `<button class="step-choice" onclick="nextStoryStep(${c.id}, ${i})">${ch.q}</button>`).join('') +
+        `<button class="pill-btn" style="margin-top:16px; width:auto; padding:0 14px;" onclick="closeModal()">&#8592; На главную</button>`;
+    document.getElementById('modalBody').innerHTML = `${imgTag}<p style="margin-bottom:14px;">${narrative}</p>${btns}`;
   }
+  function nextStoryStep(id, choiceIdx) {
+    const c = CARDS.find(x => x.id === id);
+    addXP(20, 'lit');
+    storyStep += 1;
+    const ch = c.choices[choiceIdx];
+    renderStoryStep(c, storyStep, ch.a);
+  }
+
 
   function openEventModal() {
     addXP(15, 'ufa');
@@ -484,7 +506,10 @@
       <p><b>4. Принцип «Первый среди равных»:</b> Никаких VIP-рамок и визуального расслоения — все авторы равны, а платные двери подстраиваются под комфортный ритм каждого.</p>`;
     document.getElementById('artifactModal').classList.add('open');
   }
-  function closeModal() { document.getElementById('artifactModal').classList.remove('open'); }
+  function closeModal() {
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('artifactModal').classList.remove('open');
+  }
   function toggleQuiet() {
     resetColumns();
     document.body.classList.toggle('quiet-mode');
