@@ -3,7 +3,7 @@ const MXBayes = {
   state: {
     mxId: 'MX-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
     xp: 0,
-    level: 1,
+    level: 1, 
     contours: { social: 40, behavior: 50, psycho: 45, intellect: 50 },
     markers: { ufa: 0.75, school_1: 0.50, lit_avantgarde: 0.60, tech_arch: 0.55 },
     sparkTier: 2,
@@ -61,12 +61,44 @@ const MXBayes = {
     return cards.filter(c => !c.sparks || c.sparks <= maxSparks);
   },
 
+  synonyms: {
+    'уф': ['уфа', 'белая', 'башкортостан', 'монумент', 'тортуг', 'кампус'],
+    'клапан': ['задвижк', 'вентил', 'затвор', 'магистрал', 'трубопровод'],
+    'подземел': ['свод', 'галере', 'тоннел', 'ход', 'подвал'],
+    'поезд': ['экспресс', 'куп', 'вагон', 'полустан', 'маршрут'],
+    'цитадел': ['клинок', 'ворон', 'крепост', 'бастион', 'храм']
+  },
+  stopPatterns: [
+    /(?:хуй|пизд|бля|еба|сук|мудак|гандон)/i,
+    /(?:экстремизм|терроризм|теракт|свастик|нацизм)/i,
+    /(?:наркотик|героин|мефедрон|закладк|соль|амфетамин)/i,
+    /(?:суицид|самоубийств|повеситься|вскрыть вены)/i
+  ],
+  isSafeText(text) {
+    const clean = String(text || '').toLowerCase();
+    return !this.stopPatterns.some(rx => rx.test(clean));
+  },
+  stemWord(w) {
+    const clean = w.toLowerCase().replace(/[^а-яёa-z0-9]/g, '');
+    if (clean.length <= 3) return clean.replace(/[аыеуой]$/, '');
+    return clean.replace(/(ами|ями|ого|ему|ыми|ими|овать|евать|ать|ять|ить|еть|ов|ев|ей|ий|ый|ой|ая|яя|ое|ее|ые|ие|ом|ем|ам|ям|ах|ях|у|ю|а|я|о|е|и|ы)$/, '');
+  },
+  semanticMatch(query, haystack) {
+    const qWords = query.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+    const hWords = haystack.toLowerCase().split(/[^а-яёa-z0-9]+/).filter(w => w.length > 1);
+    const hStems = hWords.map(w => this.stemWord(w));
+    return qWords.some(qw => {
+      const qs = this.stemWord(qw);
+      if (!qs) return false;
+      const expanded = [qs, ...(this.synonyms[qs] || [])];
+      return hStems.some(hs => expanded.some(ex => hs.startsWith(ex) && ex.length >= 2));
+    });
+  },
   save() {
     try {
       localStorage.setItem('mx_tape_bayes', JSON.stringify(this.state));
     } catch (e) {}
   },
-
   load() {
     try {
       const saved = JSON.parse(localStorage.getItem('mx_tape_bayes') || 'null');
@@ -75,6 +107,7 @@ const MXBayes = {
   }
 };
 MXBayes.load();
+
 
 
 
