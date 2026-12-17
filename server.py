@@ -8,8 +8,10 @@ from core_semantics import QuintupletIndex, extract_quintuplets
 DB_FILE = "mx_tape_registry.json"
 STOP_WORDS = {"экстремизм", "суицид", "наркотики", "терроризм"}
 SEMANTIC_INDEX = QuintupletIndex()
+SWARM_PEERS = {}
+SWARM_SIGNALS = []
 
-def quintuplet_similarity(q_list_a, q_list_b):
+def quintuplet_similarity(q_list_a, q_list_b): 
     if not q_list_a or not q_list_b:
         return 0.0
     set_a = {tuple(x["q"]) for x in q_list_a} | {tuple(x["t"]) for x in q_list_a}
@@ -129,8 +131,26 @@ class MXTapeHandler(BaseHTTPRequestHandler):
             r_score = round((ev["mentions"] * 0.4) * (ev["dwell_sum"] / max(1, ev["mentions"]) / 3.5), 2)
             save_db(db)
             self._send_json(200, {"ok": True, "r_event": r_score, "triggered": r_score >= 2.5})
+        elif self.path == "/api/swarm_signal":
+            now = time.time()
+            peer = str(body.get("peerId", ""))[:32]
+            cell = str(body.get("geoCell", "UFA-00"))[:32]
+            if peer:
+                SWARM_PEERS[peer] = {
+                    "peerId": peer, "geoCell": cell,
+                    "ratio": float(body.get("ratio", 1.0)),
+                    "isRelay": bool(body.get("isRelay", False)), "ts": now
+                }
+            if body.get("signal"):
+                SWARM_SIGNALS.append({"from": peer, "to": str(body.get("to", "")), "geoCell": cell, "signal": body["signal"], "ts": now})
+            SWARM_SIGNALS[:] = [s for s in SWARM_SIGNALS if now - s["ts"] < 60]
+            relays = [p for p in SWARM_PEERS.values() if now - p["ts"] < 90 and p["geoCell"] == cell]
+            relays.sort(key=lambda x: (x["isRelay"], x["ratio"]), reverse=True)
+            inbox = [s for s in SWARM_SIGNALS if s["to"] == peer or (not s["to"] and s["geoCell"] == cell and s["from"] != peer)]
+            self._send_json(200, {"ok": True, "relays": relays[:10], "inbox": inbox[-10:]})
         else:
             self._send_json(404, {"error": "not_found"})
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))
