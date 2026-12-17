@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">                  
 <head>
-  <meta charset="UTF-8" /> 
+  <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>mx-tape — Пространственная лента историй и событий</title>
   <style>
@@ -38,8 +38,15 @@
       box-shadow: 0 2px 8px rgba(20, 20, 19, 0.04);
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .brand { font-family: Georgia, serif; font-size: 17px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; padding-left: 2px; }
-    .brand span { color: var(--accent); }
+    .my-beacon {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent-soft); border: 1.5px solid var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-size: 12px; font-weight: 700; color: var(--accent);
+      cursor: pointer; overflow: hidden; animation: alivePortrait 4.2s ease-in-out infinite;
+    }
+    .my-beacon img { width: 100%; height: 100%; object-fit: cover; }
+
     .controls {
       display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
       gap: 4px; align-items: center; flex: 1;
@@ -210,8 +217,9 @@
 <body>
 <header>
   <div class="nav-frame">
-    <div class="brand">mx-<span>tape</span></div>
+    <div class="my-beacon" id="myBeacon" onclick="openCapsule()" title="Личная Капсула">MX</div>
     <div class="controls">
+
       <button class="pill-btn active" id="btnBack" style="display:none;" onclick="resetColumns()">&#8592;</button>
       <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
       <button class="pill-btn" id="btnMsg" onclick="openSwarmComms('chat')" aria-label="Сообщение" title="Защищённый чат">
@@ -491,12 +499,50 @@
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
   }
-  function openImport() {
-    document.getElementById('modalBadge').innerText = 'Шлюз-импортёр (1 клик)';
-    document.getElementById('modalTitle').innerText = 'Бесшовный перенос из ВКонтакте и Telegram';
-    document.getElementById('modalBody').innerHTML = `<p>Выберите скачанный ZIP или JSON архив: алгоритм в браузере сожмёт фото в WebP и соберёт посты в хронологические свайп-новеллы.</p><input type="file" style="margin-top:12px;" onchange="showToast('Архив принят в локальный сейф браузера'); closeModal();">`;
+  function openCapsule() {
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('modalTitle').style.display = 'block';
+    document.getElementById('modalBadge').style.display = 'inline-block';
+    document.getElementById('modalBadge').innerText = 'Личная Капсула • ' + MXBayes.state.mxId;
+    document.getElementById('modalTitle').innerText = 'Ваш маяк, сейф и импорт архивов';
+    const vaultCnt = MXMedia.getVault().length;
+    document.getElementById('modalBody').innerHTML = `
+      <div style="margin-bottom:12px;"><b>1. Фотография маяка (аватар):</b><br>
+      <input type="file" accept="image/*" style="margin-top:6px;" onchange="setMyAvatar(this.files[0])"></div>
+      <div style="margin-bottom:12px;"><b>2. Перенос постов из Telegram (result.json):</b><br>
+      <input type="file" accept=".json" style="margin-top:6px;" onchange="parseTgArchive(this.files[0])"></div>
+      <div style="font-size:12.5px;color:var(--text-muted);">В локальном сейфе слепков: <b>${vaultCnt}</b> • Мостов смысла: <b>${CARDS.length}</b></div>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  async function setMyAvatar(file) {
+    if (!file) return;
+    const snap = await MXMedia.compressPhoto(file);
+    localStorage.setItem('mx_tape_avatar', snap.dataUrl);
+    document.getElementById('myBeacon').innerHTML = `<img src="${snap.dataUrl}" alt="">`;
+    showToast('Аватар сжат в WebP (' + snap.sizeKb + ' КБ) и установлен');
+  }
+  function parseTgArchive(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        const msgs = (data.messages || []).filter(m => m.type === 'message' && m.text);
+        let added = 0;
+        msgs.slice(-10).forEach(m => {
+          const txt = Array.isArray(m.text) ? m.text.map(x => typeof x === 'string' ? x : (x.text || '')).join('') : String(m.text);
+          if (txt.trim().length > 15) {
+            CARDS.unshift({ id: Date.now() + added, tag: 'ufa', author: MXBayes.state.mxId + ' • Архив', badge: 'Импорт Telegram', title: txt.slice(0, 56) + '...', preview: txt.slice(0, 140), fullText: txt, why: 'Перенесено из личного архива' });
+            added++;
+          }
+        });
+        renderFeed(); renderSideStreams(); closeModal();
+        showToast('Перенесено заметок из архива: ' + added);
+      } catch (err) { showToast('Ошибка чтения JSON-файла'); }
+    };
+    r.readAsText(file);
+  }
+
 
   function openCreate() {
     document.getElementById('modalBadge').innerText = 'Новая капсула • Автосжатие WebP';
@@ -656,8 +702,11 @@
   }
   renderSideStreams();
   renderFeed();
+  const av = localStorage.getItem('mx_tape_avatar');
+  if (av) document.getElementById('myBeacon').innerHTML = '<img src="' + av + '" alt="">';
   syncServerFeed();
 </script>
+
 
 </body>
 </html>
