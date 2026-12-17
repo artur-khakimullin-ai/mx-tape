@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                         
+<html lang="ru">                          
 <head>
   <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,12 +44,33 @@
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .my-beacon {
-      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    .my-beacon {
+      width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
       background: var(--accent-soft); border: 1.5px solid var(--accent);
       display: inline-flex; align-items: center; justify-content: center;
-      font-family: Georgia, serif; font-size: 12px; font-weight: 700; color: var(--accent);
-      cursor: pointer; overflow: hidden; animation: alivePortrait 4.2s ease-in-out infinite;
+      font-family: Georgia, serif; font-size: 14px; font-weight: 700; color: var(--accent);
+      cursor: pointer; overflow: hidden; animation: livingBreath 3.4s ease-in-out infinite;
     }
+    .cap-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 14px; border-bottom: 1px solid var(--border-light); margin-bottom: 14px; }
+    .cap-portrait {
+      width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--accent);
+      background: var(--accent-soft); display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-size: 32px; font-weight: 700; color: var(--accent);
+      overflow: hidden; cursor: pointer; margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(217, 119, 87, 0.22);
+    }
+    .cap-portrait img { width: 100%; height: 100%; object-fit: cover; }
+    .cap-bio-box {
+      width: 100%; font-family: Georgia, serif; font-size: 14.5px; line-height: 1.55;
+      color: var(--text-main); background: var(--bg-page); border: 1px solid var(--border-light);
+      border-radius: 10px; padding: 10px 12px; margin-top: 6px; resize: none;
+    }
+
+    @keyframes livingBreath {
+      0%, 100% { transform: scale(1); border-color: #D97757; box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.35), inset 0 0 4px rgba(217, 119, 87, 0.2); }
+      50% { transform: scale(1.1); border-color: #E88B6B; box-shadow: 0 0 12px 3px rgba(217, 119, 87, 0.28), inset 0 0 8px rgba(217, 119, 87, 0.35); }
+    }
+
     .my-beacon img { width: 100%; height: 100%; object-fit: cover; }
 
     .controls {
@@ -220,6 +241,7 @@
       0%, 100% { transform: scale(1) translateY(0px); box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.25); }
       50% { transform: scale(1.07) translateY(-1.5px); box-shadow: 0 0 0 5px rgba(217, 119, 87, 0); }
     }
+
     .friend-pill.live .avatar-ring { animation: alivePortrait 4.2s ease-in-out infinite; }
     .avatar-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
     .avatar-zoom-bg {
@@ -320,11 +342,12 @@
     return cv.toDataURL('image/webp', 0.85);
   };
   const FRIENDS = [
-    { ini: 'НУ', name: 'Нео-Уфа 2077', status: 'Киберпанк-новелла', live: true, cardId: 5 },
-    { ini: 'ПЦ', name: 'Клинок Ворона', status: 'Тёмное фэнтези', live: true, cardId: 6 },
-    { ini: 'АК', name: 'Азат К.', status: 'Гуляет у Белой • 2 мин', live: true, cardId: 1 },
-    { ini: 'ЛВ', name: 'Лиза В.', status: 'Читает в поезде', live: false, cardId: 2 }
+    { ini: 'АК', name: 'Азат К.', role: 'Архитектор и краевед • Уфа', bio: 'Проектирую общественные пространства и исследую подземную архитектуру старой Уфы XIX века. Ищу партнёров для VR-реконструкций.', status: 'Гуляет у Белой • 2 мин', live: true, inCircle: true, cardId: 1 },
+    { ini: 'ЛВ', name: 'Лиза В.', role: 'Редактор и сценарист • Уфа / Москва', bio: 'Пишу интерактивные новеллы и документальную прозу. Открыта к совместным медиапроектам и литературным лабораториям.', status: 'Читает в поезде', live: true, inCircle: true, cardId: 2 },
+    { ini: 'ТР', name: 'Тимур Р.', role: 'Системный инженер • Алгоритмы и NLP', bio: 'Разрабатываю детерминированные поисковые системы и распределённые сети. Интересны глубокие R&D-задачи без лишнего шума.', status: 'В сети вечером', live: false, inCircle: false, cardId: 3 },
+    { ini: 'МД', name: 'Марк Д.', role: 'Арт-директор и цифровой художник', bio: 'Создаю визуальные вселенные в стиле тёплого киберпанка и промышленной эстетики.', status: 'Снимает ночной город', live: true, inCircle: false, cardId: 4 }
   ];
+
   const CARDS = [
     {
       id: 5, tag: 'step', author: 'MX-Step • Нео-Уфа', badge: 'Киберпанк-новелла • 12 кадров',
@@ -420,12 +443,15 @@
       return `
       <article class="card">
         <div class="card-meta">
-          <span>${c.author}</span>
+          <span style="cursor:pointer;text-decoration:underline dotted;" onclick="openPeerProfile('${c.author.split('•')[0].trim()}')">${c.author}</span>
           <div style="display:flex;gap:5px;align-items:center;">
-            <button class="react-chip" style="padding:2px 7px;font-size:10.5px;color:var(--accent);border-color:#E7C3B6;" onclick="openSwarmComms('call', '${c.author.split('•')[0].trim()}')">Позвонить</button>
+            ${isMutualFriend(c.author.split('•')[0].trim())
+              ? `<button class="react-chip" style="padding:2px 7px;font-size:10.5px;color:var(--accent);border-color:#E7C3B6;" onclick="openSwarmComms('call', '${c.author.split('•')[0].trim()}')">Позвонить</button>`
+              : `<button class="react-chip" style="padding:2px 7px;font-size:10.5px;" onclick="openPeerProfile('${c.author.split('•')[0].trim()}')">Профиль</button>`}
             <span class="tag-echo">${c.badge}</span>
           </div>
         </div>
+
 
 
         ${c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo" loading="lazy">` : ''}
@@ -651,32 +677,50 @@
   }
   function openCapsule() {
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
-    document.getElementById('modalTitle').style.display = 'block';
+    document.getElementById('modalTitle').style.display = 'none';
     document.getElementById('modalBadge').style.display = 'inline-block';
-    document.getElementById('modalBadge').innerText = 'Личная Капсула';
-    document.getElementById('modalTitle').innerText = 'Ваш профиль, аудио и архив';
-    const vaultCnt = MXMedia.getVault().length;
+    document.getElementById('modalBadge').innerText = 'Карта резидента • ' + MXBayes.state.mxId;
+    const av = localStorage.getItem('mx_tape_avatar') || '';
+    const bio = localStorage.getItem('mx_tape_bio') || '';
+    const role = localStorage.getItem('mx_tape_role') || '';
+    const priv = localStorage.getItem('mx_tape_privacy') || 'public';
+    const portHtml = av ? `<img src="${av}" alt="">` : 'MX';
     document.getElementById('modalBody').innerHTML = `
-      <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div><b>Фотография профиля:</b><br><input type="file" accept="image/*" style="margin-top:4px;" onchange="setMyAvatar(this.files[0])"></div>
-        <button class="action-btn" style="padding:6px 12px;font-size:12px;" onclick="closeModal(); zoomAvatar(localStorage.getItem('mx_tape_avatar') || '', 'MX', 'Ваш профиль', 'Личный маяк')">Открыть фото</button>
+      <div class="cap-hero">
+        <div class="cap-portrait" id="capPortrait" onclick="closeModal(); zoomAvatar(localStorage.getItem('mx_tape_avatar') || '', 'MX', 'Ваш профиль', localStorage.getItem('mx_tape_role') || 'Резидент пространства')">${portHtml}</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <label class="action-btn" style="padding:5px 12px;font-size:12px;">Сменить фото<input type="file" accept="image/*" style="display:none;" onchange="setMyAvatar(this.files[0])"></label>
+          <button class="pill-btn" style="width:auto;padding:0 12px;height:29px;font-size:12px;" onclick="closeModal(); zoomAvatar(localStorage.getItem('mx_tape_avatar') || '', 'MX', 'Ваш профиль', localStorage.getItem('mx_tape_role') || 'Резидент')">Портрет</button>
+        </div>
+        <input id="capRole" type="text" value="${role}" placeholder="Кто вы, город, ключевая компетенция..." style="width:100%;text-align:center;font-family:Georgia,serif;font-size:15px;font-weight:700;border:none;background:transparent;color:var(--text-main);outline:none;" oninput="localStorage.setItem('mx_tape_role', this.value)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:11px;padding:4px;margin-bottom:12px;">
+        <button id="privPub" class="pill-btn ${priv === 'public' ? 'active' : ''}" onclick="setPrivacyMode('public')">Публичный профиль</button>
+        <button id="privCirc" class="pill-btn ${priv === 'circle' ? 'active' : ''}" onclick="setPrivacyMode('circle')">Только для круга</button>
       </div>
 
-      <div style="margin-bottom:10px;padding:10px;background:var(--bg-subtle);border-radius:10px;border:1px solid var(--border-light);">
-        <b>Аудио и личные треки:</b><br>
-        <label style="display:flex;gap:6px;align-items:flex-start;font-size:11.5px;color:var(--text-muted);margin:6px 0;cursor:pointer;">
-          <input id="gkConsent" type="checkbox" style="margin-top:2px;">
-          <span>Подтверждаю наличие прав на публикацию и принимаю ответственность за соблюдение авторских прав в соответствии с ГК РФ (ст. 1253.1, 1270).</span>
-        </label>
-        <input type="file" accept="audio/*" onchange="uploadUserAudio(this.files[0])">
-        <audio id="capsulePlayer" controls style="width:100%;height:32px;margin-top:8px;display:none;"></audio>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);font-weight:700;">О себе, проектах и интересах</div>
+        <textarea id="capBio" rows="3" class="cap-bio-box" placeholder="Расскажите о своём опыте, идеях или проектах, чтобы единомышленники и партнёры находили вас по смыслам..." oninput="localStorage.setItem('mx_tape_bio', this.value)">${bio}</textarea>
       </div>
-      <div style="margin-bottom:10px;"><b>Перенос заметок из Telegram (result.json):</b><br>
-      <input type="file" accept=".json" style="margin-top:4px;" onchange="parseTgArchive(this.files[0])"></div>
-      <div style="font-size:12px;color:var(--text-muted);">Сохранено в личном архиве: <b>${vaultCnt}</b></div>`;
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <label class="step-choice" style="margin:0;text-align:center;font-size:12px;"><b>+ Аудио в плейлист</b><input type="file" accept="audio/*" style="display:none;" onchange="uploadUserAudio(this.files[0])"></label>
+        <label class="step-choice" style="margin:0;text-align:center;font-size:12px;"><b>+ Архив Telegram</b><input type="file" accept=".json" style="display:none;" onchange="parseTgArchive(this.files[0])"></label>
+      </div>
+      <label style="display:flex;gap:6px;align-items:flex-start;font-size:10px;line-height:1.35;color:var(--text-muted);opacity:0.8;cursor:pointer;">
+        <input id="gkConsent" type="checkbox" style="margin-top:2px;">
+        <span>При загрузке аудиофайлов подтверждаю наличие прав и ответственность по ст. 1253.1, 1270 ГК РФ.</span>
+      </label>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  function setPrivacyMode(mode) {
+    localStorage.setItem('mx_tape_privacy', mode);
+    document.getElementById('privPub').classList.toggle('active', mode === 'public');
+    document.getElementById('privCirc').classList.toggle('active', mode === 'circle');
+    showToast(mode === 'public' ? 'Профиль открыт для подписчиков' : 'Доступ открыт только для вашего круга');
+  }
   const PLAYLIST = [];
+
   let curTrackIdx = 0;
   const globalAudio = new Audio();
   globalAudio.onended = () => nextTrack();
@@ -727,7 +771,9 @@
     const snap = await MXMedia.compressPhoto(file);
     localStorage.setItem('mx_tape_avatar', snap.dataUrl);
     document.getElementById('myBeacon').innerHTML = `<img src="${snap.dataUrl}" alt="">`;
-    showToast('Аватар сжат в WebP (' + snap.sizeKb + ' КБ) и установлен');
+    if (document.getElementById('capPortrait')) document.getElementById('capPortrait').innerHTML = `<img src="${snap.dataUrl}" alt="">`;
+    showToast('Фотография профиля обновлена');
+
   }
   function parseTgArchive(file) {
     if (!file) return;
@@ -752,16 +798,38 @@
   }
 
 
+  let createMode = 'post';
   function openCreate() {
-    document.getElementById('modalBadge').innerText = 'Новая капсула • Автосжатие WebP';
-    document.getElementById('modalTitle').innerText = 'Создать пост или локацию';
+    createMode = 'post';
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('modalTitle').style.display = 'block';
+    document.getElementById('modalBadge').style.display = 'inline-block';
+    document.getElementById('modalBadge').innerText = 'Новая публикация';
+    document.getElementById('modalTitle').innerText = 'Создать пост или историю';
     document.getElementById('modalBody').innerHTML = `
-      <input id="newPostTitle" type="text" placeholder="Заголовок или точка на карте..." style="width:100%;padding:10px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:10px;">
-      <textarea id="newPostText" rows="3" placeholder="Текст истории..." style="width:100%;padding:10px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:10px;"></textarea>
-      <input id="newPostFile" type="file" accept="image/*" style="margin-bottom:12px;"><br>
-      <button class="action-btn" onclick="publishPost()">Сжать и опубликовать в ленту</button>`;
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:11px;padding:4px;margin-bottom:10px;">
+        <button id="cmPost" class="pill-btn active" onclick="setCreateMode('post')">Обычный пост</button>
+        <button id="cmStory" class="pill-btn" onclick="setCreateMode('story')">Интерактивная история</button>
+      </div>
+      <input id="newPostTitle" type="text" placeholder="Заголовок..." style="width:100%;padding:9px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:8px;">
+      <textarea id="newPostText" rows="3" placeholder="Текст или завязка истории..." style="width:100%;padding:9px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:8px;"></textarea>
+      <div id="storyFields" style="display:none;background:var(--bg-subtle);padding:8px;border-radius:8px;margin-bottom:8px;">
+        <input id="stQ1" type="text" placeholder="Вариант выбора 1 (например: Открыть дверь)" style="width:100%;padding:7px;border:1px solid var(--border-light);border-radius:6px;margin-bottom:5px;font-size:12px;">
+        <input id="stA1" type="text" placeholder="Что произойдёт при выборе 1..." style="width:100%;padding:7px;border:1px solid var(--border-light);border-radius:6px;margin-bottom:8px;font-size:12px;">
+        <input id="stQ2" type="text" placeholder="Вариант выбора 2 (например: Пройти мимо)" style="width:100%;padding:7px;border:1px solid var(--border-light);border-radius:6px;margin-bottom:5px;font-size:12px;">
+        <input id="stA2" type="text" placeholder="Что произойдёт при выборе 2..." style="width:100%;padding:7px;border:1px solid var(--border-light);border-radius:6px;font-size:12px;">
+      </div>
+      <input id="newPostFile" type="file" accept="image/*" style="margin-bottom:10px;"><br>
+      <button class="action-btn" onclick="publishPost()">Опубликовать в ленту</button>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  function setCreateMode(m) {
+    createMode = m;
+    document.getElementById('cmPost').classList.toggle('active', m === 'post');
+    document.getElementById('cmStory').classList.toggle('active', m === 'story');
+    document.getElementById('storyFields').style.display = m === 'story' ? 'block' : 'none';
+  }
+
   const API_BASE = window.location.hostname.includes('github.io') ? '' : '/api';
   async function syncServerFeed() {
     if (!API_BASE) return;
@@ -797,8 +865,17 @@
       photoUrl = snap.fullUrl; phantomUrl = snap.phantomUrl;
       badge = 'Фото-заметка';
     }
-    const postObj = { id: Date.now(), tag: 'ufa', author: MXBayes.state.mxId, badge, photo: photoUrl, title, preview: text.slice(0, 120), fullText: text, why: 'Создано вами на устройстве.' };
+    const postObj = { id: Date.now(), tag: createMode === 'story' ? 'step' : 'ufa', author: MXBayes.state.mxId, badge: createMode === 'story' ? 'История с выбором' : badge, photo: photoUrl, title, preview: text.slice(0, 120), fullText: text, why: 'Создано вами на устройстве.' };
+    if (createMode === 'story') {
+      const q1 = (document.getElementById('stQ1').value.trim() || 'Продолжить путь');
+      const a1 = (document.getElementById('stA1').value.trim() || 'Вы открыли новую страницу этой истории.');
+      const q2 = (document.getElementById('stQ2').value.trim() || 'Изучить детали вокруг');
+      const a2 = (document.getElementById('stA2').value.trim() || 'Скрытая подсказка изменила ход событий.');
+      if (!MXBayes.isSafeText(q1 + ' ' + a1 + ' ' + q2 + ' ' + a2)) { showToast('Заблокировано фильтром безопасности'); return; }
+      postObj.choices = [{ q: q1, a: a1 }, { q: q2, a: a2 }];
+    }
     CARDS.unshift(postObj);
+
     if (API_BASE) {
       fetch(API_BASE + '/phantom', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -820,14 +897,16 @@
 
 
   function renderSideStreams() {
-    document.getElementById('leftStream').innerHTML = `<div class="side-label">Круг</div>` + FRIENDS.map(f => `
-      <div class="friend-pill ${f.live ? 'live' : ''}" onclick="event.stopPropagation(); openCard(${f.cardId})">
-        <div class="avatar-ring" onclick="event.stopPropagation(); zoomAvatar('', '${f.ini}', '${f.name}', '${f.status}')">${f.ini}</div>
+    document.getElementById('leftStream').innerHTML = `<div class="side-label">Круг</div>` + FRIENDS.map((f, idx) => `
+      <div class="friend-pill ${f.live ? 'live' : ''}" onclick="event.stopPropagation(); openPeerProfile('${f.name}')">
+        <div class="avatar-ring" onclick="event.stopPropagation(); zoomAvatar('', '${f.ini}', '${f.name}', '${f.role}')">${f.ini}</div>
         <div class="friend-name">${f.name}</div>
-
-        <div class="friend-sub">${f.status}</div>
-        <button class="react-chip" style="margin-top:6px;padding:2px 8px;font-size:10px;color:var(--accent);border-color:#E7C3B6;" onclick="event.stopPropagation(); openSwarmComms('call', '${f.name}')">Позвонить</button>
+        <div class="friend-sub">${f.role.split('•')[0]}</div>
+        ${f.inCircle
+          ? `<button class="react-chip" style="margin-top:6px;padding:2px 8px;font-size:10px;color:var(--accent);border-color:#E7C3B6;" onclick="event.stopPropagation(); openSwarmComms('call', '${f.name}')">Позвонить</button>`
+          : `<button class="react-chip" style="margin-top:6px;padding:2px 8px;font-size:10px;" onclick="event.stopPropagation(); openPeerProfile('${f.name}')">В круг +</button>`}
       </div>`).join('');
+
 
     document.getElementById('rightStream').innerHTML = `<div class="side-label">Витрина</div>
       <div class="snippet-card event" onclick="event.stopPropagation(); openEventModal()">
@@ -877,16 +956,63 @@
     document.getElementById('artifactModal').classList.remove('open');
   }
 
+  function isMutualFriend(name) {
+    const f = FRIENDS.find(x => x.name === name);
+    return Boolean(f && f.inCircle);
+  }
+  function openPeerProfile(name) {
+    const f = FRIENDS.find(x => x.name === name) || { ini: name.slice(0, 2).toUpperCase(), name, role: 'Автор пространства', bio: 'Публичные заметки и истории открыты для чтения.', inCircle: false, subscribed: false, isPublic: true };
+    const myWords = (localStorage.getItem('mx_tape_role') || '') + ' ' + (localStorage.getItem('mx_tape_bio') || '');
+    const hasSynergy = myWords.trim().length > 3 && MXBayes.semanticMatch(myWords, f.role + ' ' + f.bio);
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('modalTitle').style.display = 'none';
+    document.getElementById('modalBadge').style.display = 'inline-block';
+    document.getElementById('modalBadge').innerText = hasSynergy ? 'Резонанс компетенций • Публичный профиль' : 'Карта резидента';
+    const callBtn = f.inCircle
+      ? `<button class="pill-btn active" style="height:36px;" onclick="openSwarmComms('call', '${f.name}')">Позвонить</button>`
+      : `<button class="pill-btn" style="height:36px;opacity:0.65;" onclick="showToast('Звонок доступен после взаимного добавления в круг')">Звонок закрыт</button>`;
+    const circleBtn = `<button class="pill-btn" style="height:36px;" onclick="togglePeerCircle('${f.name}')">${f.inCircle ? 'В круге друзей' : 'Добавить в круг'}</button>`;
+    const subBtn = !f.inCircle
+      ? `<button class="action-btn" style="width:100%;margin-top:8px;" onclick="togglePeerSub('${f.name}')">${f.subscribed ? 'Вы подписаны на публичные записи' : 'Подписаться и читать публичное'}</button>`
+      : '';
+    document.getElementById('modalBody').innerHTML = `
+      <div class="cap-hero">
+        <div class="cap-portrait" style="width:86px;height:86px;font-size:26px;" onclick="closeModal(); zoomAvatar('', '${f.ini}', '${f.name}', '${f.role}')">${f.ini}</div>
+        <div style="font-family:Georgia,serif;font-size:18px;font-weight:700;">${f.name}</div>
+        <div style="font-size:13px;color:var(--accent);font-weight:600;margin-top:2px;">${f.role}</div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;text-transform:uppercase;color:var(--text-muted);font-weight:700;margin-bottom:4px;">О себе и компетенции</div>
+        <div style="font-family:Georgia,serif;font-size:14px;line-height:1.55;background:var(--bg-subtle);padding:10px 12px;border-radius:10px;">${f.bio}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${circleBtn}${callBtn}</div>${subBtn}`;
+    document.getElementById('artifactModal').classList.add('open');
+  }
+  function togglePeerCircle(name) {
+    const f = FRIENDS.find(x => x.name === name);
+    if (!f) return;
+    f.inCircle = !f.inCircle;
+    renderSideStreams(); renderFeed(); openPeerProfile(name);
+    showToast(f.inCircle ? 'Участник добавлен в круг — прямой звонок открыт' : 'Участник исключён из круга');
+  }
+  function togglePeerSub(name) {
+    const f = FRIENDS.find(x => x.name === name);
+    if (!f) return;
+    f.subscribed = !f.subscribed;
+    openPeerProfile(name);
+    showToast(f.subscribed ? 'Подписка на публичные записи оформлена' : 'Подписка отменена');
+  }
   function openContacts() {
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('modalTitle').style.display = 'block';
     document.getElementById('modalBadge').style.display = 'inline-block';
     document.getElementById('modalBadge').innerText = 'Защищено ядром MXPro 5.0';
-    document.getElementById('modalTitle').innerText = 'Контакты круга';
-    const listHtml = FRIENDS.map(f => `<div class="step-choice" style="display:flex;justify-content:space-between;align-items:center;"><span><b>${f.name}</b> <small style="color:var(--text-muted);">(${f.status})</small></span><button class="action-btn" style="padding:4px 10px;font-size:12px;" onclick="openSwarmComms('call', '${f.name}')">Позвонить</button></div>`).join('');
-    document.getElementById('modalBody').innerHTML = `<input type="text" placeholder="Найти собеседника..." style="width:100%;padding:9px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:8px;" oninput="this.nextElementSibling.querySelectorAll('.step-choice').forEach(el=>el.style.display=el.innerText.toLowerCase().includes(this.value.toLowerCase())?'flex':'none')"><div>${listHtml}</div>`;
+    document.getElementById('modalTitle').innerText = 'Контакты и круг';
+    const listHtml = FRIENDS.map(f => `<div class="step-choice" style="display:flex;justify-content:space-between;align-items:center;" onclick="openPeerProfile('${f.name}')"><span><b>${f.name}</b> <small style="color:var(--text-muted);">(${f.role.split('•')[0].trim()})</small></span>${f.inCircle ? `<button class="action-btn" style="padding:4px 10px;font-size:12px;" onclick="event.stopPropagation(); openSwarmComms('call', '${f.name}')">Позвонить</button>` : `<span style="font-size:11px;color:var(--text-muted);">Профиль</span>`}</div>`).join('');
+    document.getElementById('modalBody').innerHTML = `<input type="text" placeholder="Найти по имени или компетенции..." style="width:100%;padding:9px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:8px;" oninput="this.nextElementSibling.querySelectorAll('.step-choice').forEach(el=>el.style.display=el.innerText.toLowerCase().includes(this.value.toLowerCase())?'flex':'none')"><div>${listHtml}</div>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+
   let callMode = 'video';
   function openSwarmComms(mode, peerName = 'Собеседник') {
     callMode = mode === 'call' ? 'video' : 'audio';
