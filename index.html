@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                     
+<html lang="ru">                      
 <head>
   <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -233,20 +233,17 @@
 <header>
   <div class="nav-frame">
     <div class="my-beacon" id="myBeacon" onclick="openCapsule()" title="Личная Капсула">MX</div>
-    <div class="controls">
-
+    <div class="controls" style="gap:6px;">
       <button class="pill-btn active" id="btnBack" style="display:none;" onclick="resetColumns()">&#8592;</button>
       <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
-      <button class="pill-btn" id="btnMsg" onclick="openSwarmComms('chat')" aria-label="Сообщение" title="Защищённый чат">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      </button>
-      <button class="pill-btn" id="btnCall" onclick="openSwarmComms('call')" aria-label="Звонок" title="P2P-видеозвонок" style="color:var(--accent); border-color:#E7C3B6;">
+      <button class="pill-btn" id="btnContacts" onclick="openContacts()" aria-label="Контакты" title="Контакты и звонки" style="color:var(--accent); border-color:#E7C3B6;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       </button>
       <button class="pill-btn" id="btnQuiet" onclick="toggleQuiet()">Тихий</button>
       <button class="pill-btn" id="btnSearch" onclick="openSearch()">Поиск</button>
       <button class="pill-btn" id="btnFaq" onclick="openFaq()">FAQ</button>
     </div>
+
   </div>
 </header>
 
@@ -392,7 +389,15 @@
       const cHtml = c.replies.map(r => `<div class="reply-item"><b>${r.who}:</b> ${r.text}${r.gif ? `<img src="${r.gif}" class="reply-gif" alt="">` : ''}</div>`).join('');
       return `
       <article class="card">
-        <div class="card-meta"><span>${c.author}</span><span class="tag-echo">${c.badge}</span></div>
+        <div class="card-meta">
+          <span>${c.author}</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button class="react-chip" style="padding:2px 7px;font-size:10.5px;color:var(--accent);border-color:#E7C3B6;" onclick="openSwarmComms('call', '${c.author.split('•')[0].trim()}')">Позвонить</button>
+            <span class="tag-echo">${c.badge}</span>
+          </div>
+        </div>
+
+
         ${c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo" loading="lazy">` : ''}
         <h2>${c.title}</h2><p>${c.preview}</p>
         ${c.hasVideo ? `<div class="video-portal"><span>${c.videoNote}</span><button class="action-btn" onclick="openCard(${c.id})">Смотреть</button></div>` : ''}
@@ -450,6 +455,33 @@
     userState.level = Math.min(4, Math.floor(userState.xp / 20) + 1);
   }
 
+  let audioCtx = null, ambientNodes = [];
+  function startAmbient(storyId) {
+    stopAmbient();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      const freqs = storyId === 5 ? [110, 164.81, 220] : [98, 146.83, 196];
+      const master = audioCtx.createGain();
+      master.gain.value = 0.035;
+      master.connect(audioCtx.destination);
+      freqs.forEach(f => {
+        const osc = audioCtx.createOscillator();
+        osc.type = storyId === 5 ? 'sine' : 'triangle';
+        osc.frequency.value = f;
+        osc.connect(master);
+        osc.start();
+        ambientNodes.push(osc);
+      });
+    } catch (e) {}
+  }
+  function stopAmbient() {
+    ambientNodes.forEach(o => { try { o.stop(); } catch (e) {} });
+    ambientNodes = [];
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAmbient(); });
+  window.addEventListener('pagehide', stopAmbient);
   let storyStep = 0;
   function openCard(id) {
     const c = CARDS.find(x => x.id === id);
@@ -463,7 +495,9 @@
       box.classList.add('fullscreen-story');
       badgeEl.style.display = 'none';
       titleEl.style.display = 'none';
+      startAmbient(c.id);
       renderStoryStep(c, 0, c.preview);
+
     } else {
       box.classList.remove('fullscreen-story');
       badgeEl.style.display = 'inline-block';
@@ -588,16 +622,39 @@
     document.getElementById('modalTitle').style.display = 'block';
     document.getElementById('modalBadge').style.display = 'inline-block';
     document.getElementById('modalBadge').innerText = 'Личная Капсула';
-    document.getElementById('modalTitle').innerText = 'Ваш профиль и архив историй';
+    document.getElementById('modalTitle').innerText = 'Ваш профиль, аудио и архив';
     const vaultCnt = MXMedia.getVault().length;
     document.getElementById('modalBody').innerHTML = `
-      <div style="margin-bottom:12px;"><b>Фотография профиля:</b><br>
-      <input type="file" accept="image/*" style="margin-top:6px;" onchange="setMyAvatar(this.files[0])"></div>
-      <div style="margin-bottom:12px;"><b>Перенос заметок из Telegram (файл result.json):</b><br>
-      <input type="file" accept=".json" style="margin-top:6px;" onchange="parseTgArchive(this.files[0])"></div>
-      <div style="font-size:12.5px;color:var(--text-muted);">Сохранено в личном архиве: <b>${vaultCnt}</b></div>`;
+      <div style="margin-bottom:10px;"><b>Фотография профиля:</b><br>
+      <input type="file" accept="image/*" style="margin-top:4px;" onchange="setMyAvatar(this.files[0])"></div>
+      <div style="margin-bottom:10px;padding:10px;background:var(--bg-subtle);border-radius:10px;border:1px solid var(--border-light);">
+        <b>Аудио и личные треки:</b><br>
+        <label style="display:flex;gap:6px;align-items:flex-start;font-size:11.5px;color:var(--text-muted);margin:6px 0;cursor:pointer;">
+          <input id="gkConsent" type="checkbox" style="margin-top:2px;">
+          <span>Подтверждаю наличие прав на публикацию и принимаю ответственность за соблюдение авторских прав в соответствии с ГК РФ (ст. 1253.1, 1270).</span>
+        </label>
+        <input type="file" accept="audio/*" onchange="uploadUserAudio(this.files[0])">
+        <audio id="capsulePlayer" controls style="width:100%;height:32px;margin-top:8px;display:none;"></audio>
+      </div>
+      <div style="margin-bottom:10px;"><b>Перенос заметок из Telegram (result.json):</b><br>
+      <input type="file" accept=".json" style="margin-top:4px;" onchange="parseTgArchive(this.files[0])"></div>
+      <div style="font-size:12px;color:var(--text-muted);">Сохранено в личном архиве: <b>${vaultCnt}</b></div>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  function uploadUserAudio(file) {
+    if (!file) return;
+    if (!document.getElementById('gkConsent').checked) {
+      showToast('Подтвердите соблюдение авторских прав по ГК РФ');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const pl = document.getElementById('capsulePlayer');
+    pl.src = url; pl.style.display = 'block'; pl.play();
+    CARDS.unshift({ id: Date.now(), tag: 'echo', author: MXBayes.state.mxId + ' • Аудио', badge: 'Личный трек (ГК РФ)', title: file.name.replace(/\.[^.]+$/, ''), preview: 'Загружено автором с подтверждением прав по ГК РФ.', fullText: `<audio controls src="${url}" style="width:100%;"></audio>`, why: 'Ответственность за контент несёт загрузивший пользователь' });
+    renderFeed();
+    showToast('Аудиозапись добавлена в вашу капсулу и ленту');
+  }
+
 
   async function setMyAvatar(file) {
     if (!file) return;
@@ -702,7 +759,9 @@
         <div class="avatar-ring">${f.ini}</div>
         <div class="friend-name">${f.name}</div>
         <div class="friend-sub">${f.status}</div>
+        <button class="react-chip" style="margin-top:6px;padding:2px 8px;font-size:10px;color:var(--accent);border-color:#E7C3B6;" onclick="event.stopPropagation(); openSwarmComms('call', '${f.name}')">Позвонить</button>
       </div>`).join('');
+
     document.getElementById('rightStream').innerHTML = `<div class="side-label">Витрина</div>
       <div class="snippet-card event" onclick="event.stopPropagation(); openEventModal()">
         <div class="snippet-quote">«Вечерняя встреча в Уфе • 19:30»</div>
@@ -745,18 +804,31 @@
   }
 
   function closeModal() {
+    stopAmbient();
     if (window.MXCall) MXCall.closeSession();
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('artifactModal').classList.remove('open');
   }
+
+  function openContacts() {
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('modalTitle').style.display = 'block';
+    document.getElementById('modalBadge').style.display = 'inline-block';
+    document.getElementById('modalBadge').innerText = 'Защищено ядром MXPro 5.0';
+    document.getElementById('modalTitle').innerText = 'Контакты круга';
+    const listHtml = FRIENDS.map(f => `<div class="step-choice" style="display:flex;justify-content:space-between;align-items:center;"><span><b>${f.name}</b> <small style="color:var(--text-muted);">(${f.status})</small></span><button class="action-btn" style="padding:4px 10px;font-size:12px;" onclick="openSwarmComms('call', '${f.name}')">Позвонить</button></div>`).join('');
+    document.getElementById('modalBody').innerHTML = `<input type="text" placeholder="Найти собеседника..." style="width:100%;padding:9px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:8px;" oninput="this.nextElementSibling.querySelectorAll('.step-choice').forEach(el=>el.style.display=el.innerText.toLowerCase().includes(this.value.toLowerCase())?'flex':'none')"><div>${listHtml}</div>`;
+    document.getElementById('artifactModal').classList.add('open');
+  }
   let callMode = 'video';
-  function openSwarmComms(mode) {
+  function openSwarmComms(mode, peerName = 'Собеседник') {
     callMode = mode === 'call' ? 'video' : 'audio';
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('modalTitle').style.display = 'block';
     document.getElementById('modalBadge').style.display = 'inline-block';
     document.getElementById('modalBadge').innerText = 'Защищено ядром MXPro 5.0';
-    document.getElementById('modalTitle').innerText = mode === 'call' ? 'Прямой звонок' : 'Личный диалог';
+    document.getElementById('modalTitle').innerText = 'Связь: ' + peerName;
+
     document.getElementById('modalBody').innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:11px;padding:4px;margin-bottom:12px;">
         <button id="swVideo" class="pill-btn active" onclick="setCallMode('video')">Видеозвонок</button>
