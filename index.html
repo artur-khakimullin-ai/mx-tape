@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                    
+<html lang="ru">                     
 <head>
   <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -153,6 +153,17 @@
     .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .action-btn { background: var(--accent-soft); border: 1px solid #F3D1C6; color: var(--accent); font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
     .report-link { font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer; text-decoration: underline; }
+    .reply-zone { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-light); }
+    .react-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .react-chip { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 8px; padding: 3px 8px; font-size: 12px; cursor: pointer; color: var(--text-main); }
+    .react-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .reply-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .reply-item { background: var(--bg-subtle); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; color: var(--text-main); }
+    .reply-gif { max-width: 140px; max-height: 90px; border-radius: 6px; margin-top: 4px; display: block; border: 1px solid var(--border-light); }
+    .reply-bar { display: flex; gap: 5px; align-items: center; }
+    .reply-inp { flex: 1; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 12.5px; background: var(--bg-page); }
+    .gif-btn { padding: 6px 8px; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-subtle); font-size: 11px; font-weight: 700; cursor: pointer; color: var(--text-muted); }
+
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(20, 20, 19, 0.55); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
     .modal-bg.open { display: flex; }
     .artifact-box { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; max-width: 620px; width: 100%; padding: 24px; max-height: 85vh; overflow-y: auto; transition: all 0.25s ease; }
@@ -370,23 +381,69 @@
 
 
 
+  const REACTIONS = ['\u{1F525}', '\u{2728}', '\u{1F44D}', '\u{1F60A}', '\u{1F914}'];
   function renderFeed(filter = 'all') {
     const box = document.getElementById('feedContainer');
     const list = filter === 'all' ? CARDS : CARDS.filter(c => c.tag === filter);
-    box.innerHTML = list.map(c => `
+    box.innerHTML = list.map(c => {
+      c.reacts = c.reacts || { '\u{1F525}': 2, '\u{2728}': 1 };
+      c.replies = c.replies || [];
+      const rHtml = REACTIONS.map(em => `<button class="react-chip" onclick="addReact(${c.id}, '${em}')">${em} ${c.reacts[em] || ''}</button>`).join('');
+      const cHtml = c.replies.map(r => `<div class="reply-item"><b>${r.who}:</b> ${r.text}${r.gif ? `<img src="${r.gif}" class="reply-gif" alt="">` : ''}</div>`).join('');
+      return `
       <article class="card">
         <div class="card-meta"><span>${c.author}</span><span class="tag-echo">${c.badge}</span></div>
         ${c.photo ? `<img src="${c.photo}" alt="${c.title}" class="card-photo" loading="lazy">` : ''}
         <h2>${c.title}</h2><p>${c.preview}</p>
-
         ${c.hasVideo ? `<div class="video-portal"><span>${c.videoNote}</span><button class="action-btn" onclick="openCard(${c.id})">Смотреть</button></div>` : ''}
         <div class="card-actions">
           <button class="action-btn" onclick="openCard(${c.id})">${c.sparks ? 'Открыть шлюз ('+c.sparks+' Искр)' : 'Открыть артефакт'}</button>
           <span style="font-size:11.5px; color:var(--text-muted);">${c.why}</span>
           <button class="report-link" onclick="reportCard(${c.id})">Пожаловаться</button>
         </div>
-      </article>`).join('');
+        <div class="reply-zone">
+          <div class="react-row">${rHtml}</div>
+          <div class="reply-list">${cHtml}</div>
+          <div class="reply-bar">
+            <input id="repInp_${c.id}" class="reply-inp" type="text" placeholder="Отклик или смайлик...">
+            <label class="gif-btn" title="Прикрепить GIF">GIF<input id="repGif_${c.id}" type="file" accept="image/gif,image/webp" style="display:none;" onchange="showToast('GIF-файл прикреплён')"></label>
+            <button class="action-btn" style="padding:5px 10px;font-size:12px;" onclick="postReply(${c.id})">&#8594;</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
   }
+  function addReact(id, em) {
+    const c = CARDS.find(x => x.id === id);
+    if (!c) return;
+    c.reacts[em] = (c.reacts[em] || 0) + 1;
+    renderFeed();
+  }
+  function postReply(id) {
+    const c = CARDS.find(x => x.id === id);
+    const inp = document.getElementById('repInp_' + id);
+    const gifInp = document.getElementById('repGif_' + id);
+    const txt = inp ? inp.value.trim() : '';
+    const file = gifInp && gifInp.files ? gifInp.files[0] : null;
+    if (!txt && !file) return;
+    if (!MXBayes.isSafeText(txt)) {
+      showToast('Заблокировано фильтром безопасности (запрещённый контент)');
+      inp.value = '';
+      return;
+    }
+    const pushReply = (gifUrl) => {
+      c.replies.push({ who: 'Вы', text: txt, gif: gifUrl || '' });
+      renderFeed();
+    };
+    if (file) {
+      const r = new FileReader();
+      r.onload = (e) => pushReply(e.target.result);
+      r.readAsDataURL(file);
+    } else {
+      pushReply('');
+    }
+  }
+
   function addXP(pts, topic) {
     userState.xp += pts;
     if (topic && userState[topic] !== undefined) userState[topic] = Math.min(100, userState[topic] + 15);
@@ -462,22 +519,44 @@
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('modalTitle').style.display = 'block';
     document.getElementById('modalBadge').style.display = 'inline-block';
-    document.getElementById('modalBadge').innerText = 'Смысловой поиск • Квинтуплеты';
+    document.getElementById('modalBadge').innerText = 'Смысловой поиск • MXPro 5.0';
     document.getElementById('modalTitle').innerText = 'Поиск по ситуациям и смыслам';
     document.getElementById('modalBody').innerHTML = `
-      <input id="searchQ" type="text" placeholder="Опишите ситуацию (например: своды под рекой в Уфе)..." style="width:100%;padding:10px;border:1px solid var(--border-light);border-radius:8px;margin-bottom:10px;" oninput="runSemanticSearch()">
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="searchQ" type="text" placeholder="Скажите или введите запрос (например: Уфа)..." style="flex:1;padding:10px;border:1px solid var(--border-light);border-radius:10px;" oninput="runSemanticSearch()">
+        <button id="btnVoiceSearch" class="pill-btn" style="width:42px;height:40px;color:var(--accent);border-color:#E7C3B6;" onclick="startVoiceSearch()" aria-label="Голосовой поиск" title="Голосовой поиск">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+      </div>
       <div id="searchResults" style="display:flex;flex-direction:column;gap:8px;"></div>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+  async function startVoiceSearch() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) { showToast('Голосовой ввод не поддерживается этим браузером'); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      stream.getTracks().forEach(t => t.stop());
+    } catch (e) {}
+    const rec = new SpeechRec();
+    rec.lang = 'ru-RU'; rec.interimResults = true; rec.maxAlternatives = 1;
+    const btn = document.getElementById('btnVoiceSearch');
+    btn.classList.add('active');
+    rec.onresult = (e) => {
+      const transcript = Array.from(e.results).map(r => r[0].transcript).join('');
+      document.getElementById('searchQ').value = transcript;
+      runSemanticSearch();
+    };
+    rec.onend = () => btn.classList.remove('active');
+    rec.onerror = () => { btn.classList.remove('active'); showToast('Не удалось распознать голос'); };
+    rec.start();
+  }
   async function runSemanticSearch() {
-    const q = document.getElementById('searchQ').value.trim().toLowerCase();
+    const q = document.getElementById('searchQ').value.trim();
     const resBox = document.getElementById('searchResults');
     if (!q) { resBox.innerHTML = ''; return; }
-    const stems = q.split(/\s+/).filter(w => w.length > 2).map(w => w.slice(0, -2));
-    let found = CARDS.filter(c => {
-      const hay = (c.title + ' ' + c.preview + ' ' + (c.fullText || '')).toLowerCase();
-      return stems.some(s => hay.includes(s));
-    }).map(c => ({ id: c.id, title: c.title, preview: c.preview }));
+    let found = CARDS.filter(c => MXBayes.semanticMatch(q, c.title + ' ' + c.preview + ' ' + (c.fullText || '')))
+      .map(c => ({ id: c.id, title: c.title, preview: c.preview }));
     if (API_BASE) {
       try {
         const r = await fetch(API_BASE + '/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q }) });
@@ -489,6 +568,7 @@
       ? found.slice(0, 6).map(item => `<div class="step-choice" onclick="openCard(${item.id})"><b>${item.title}</b><div style="font-size:12px;color:var(--text-muted);">${item.preview}</div></div>`).join('')
       : '<div style="font-size:13px;color:var(--text-muted);">Совпадений по смысловому контуру пока не найдено.</div>';
   }
+
 
   function showToast(msg) {
     let el = document.getElementById('sysToast');
@@ -582,7 +662,12 @@
   async function publishPost() {
     const title = document.getElementById('newPostTitle').value.trim() || 'Новая локация автора';
     const text = document.getElementById('newPostText').value.trim() || 'Запись добавлена в локальный сейф.';
+    if (!MXBayes.isSafeText(title + ' ' + text)) {
+      showToast('Заблокировано фильтром безопасности (запрещённый контент)');
+      return;
+    }
     const file = document.getElementById('newPostFile').files[0];
+
     let photoUrl = '', phantomUrl = '', badge = 'Текстовый артефакт';
     if (file) {
       const snap = await MXMedia.createPhantomSnapshot(file, title);
@@ -710,6 +795,12 @@
     const inp = document.getElementById('swarmInput');
     const txt = inp.value.trim();
     if (!txt) return;
+    if (!MXBayes.isSafeText(txt)) {
+      showToast('Заблокировано фильтром безопасности (запрещённый контент)');
+      inp.value = '';
+      return;
+    }
+
     await MXCall.sendSwarmMessage(txt);
     appendSwarmLog('Вы', txt);
     inp.value = '';
