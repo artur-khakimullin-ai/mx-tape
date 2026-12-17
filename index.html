@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                 
+<html lang="ru">                  
 <head>
   <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -212,15 +212,21 @@
   <div class="nav-frame">
     <div class="brand">mx-<span>tape</span></div>
     <div class="controls">
-      <button class="pill-btn active" id="btnBack" style="display:none;" onclick="resetColumns()">← Назад</button>
+      <button class="pill-btn active" id="btnBack" style="display:none;" onclick="resetColumns()">&#8592;</button>
       <button class="pill-btn active" id="btnCreate" onclick="openCreate()">+ Пост</button>
+      <button class="pill-btn" id="btnMsg" onclick="openSwarmComms('chat')" aria-label="Сообщение" title="Защищённый чат">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button class="pill-btn" id="btnCall" onclick="openSwarmComms('call')" aria-label="Звонок" title="P2P-видеозвонок" style="color:var(--accent); border-color:#E7C3B6;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </button>
       <button class="pill-btn" id="btnQuiet" onclick="toggleQuiet()">Тихий</button>
-      <button class="pill-btn" id="btnFaq" onclick="openFaq()">FAQ</button>
       <button class="pill-btn" id="btnSearch" onclick="openSearch()">Поиск</button>
-      <button class="pill-btn" id="btnLang" onclick="toggleLang()">RU/EN</button>
+      <button class="pill-btn" id="btnFaq" onclick="openFaq()">FAQ</button>
     </div>
   </div>
 </header>
+
 
 <div class="tape-grid">
   <aside class="side-stream" id="leftStream" onclick="expandColumn('left')"></aside>
@@ -242,7 +248,9 @@
 
 <script src="media_compressor.js"></script>
 <script src="bayes_engine.js"></script>
+<script src="mx_call.js"></script>
 <script>
+
   let lang = 'ru';
 
   let userState = { xp: 0, level: 1, ufa: 40, lit: 50, tech: 35, cap: 50 };
@@ -597,9 +605,45 @@
     document.getElementById('artifactModal').classList.add('open');
   }
   function closeModal() {
+    if (window.MXCall) MXCall.closeSession();
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('artifactModal').classList.remove('open');
   }
+  async function openSwarmComms(mode) {
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('modalTitle').style.display = 'block';
+    document.getElementById('modalBadge').style.display = 'inline-block';
+    document.getElementById('modalBadge').innerText = 'E2EE + BWT • Коэф. роя: ' + MXCall.getTorrentRatio();
+    document.getElementById('modalTitle').innerText = mode === 'call' ? 'Прямой видеоканал без облаков' : 'Защищённый роевой диалог';
+    document.getElementById('modalBody').innerHTML = `
+      <div id="geoStatus" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Поиск узлов по маяку ГЛОНАСС...</div>
+      ${mode === 'call' ? '<video id="localVid" autoplay muted playsinline style="width:100%;height:190px;background:#141413;border-radius:10px;object-fit:cover;margin-bottom:10px;"></video>' : ''}
+      <div id="swarmLog" style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:10px;padding:10px;min-height:80px;max-height:160px;overflow-y:auto;font-size:13px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:6px;">
+        <input id="swarmInput" type="text" placeholder="Сообщение (сжатие BWT + AES-256)..." style="flex:1;padding:8px 10px;border:1px solid var(--border-light);border-radius:8px;">
+        <button class="action-btn" onclick="sendSwarmText()">Отправить</button>
+      </div>`;
+    document.getElementById('artifactModal').classList.add('open');
+    await MXCall.initCrypto();
+    MXCall.detectGlonassCell(cell => { document.getElementById('geoStatus').innerText = 'Узел: ' + MXCall.peerId + ' • Ячейка: ' + cell; });
+    if (mode === 'call') {
+      const sess = await MXCall.startP2PSession(msg => appendSwarmLog('Собеседник', msg), null);
+      if (sess.stream && document.getElementById('localVid')) document.getElementById('localVid').srcObject = sess.stream;
+    }
+  }
+  async function sendSwarmText() {
+    const inp = document.getElementById('swarmInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    await MXCall.sendSwarmMessage(txt);
+    appendSwarmLog('Вы (' + MXCall.peerId + ')', txt);
+    inp.value = '';
+  }
+  function appendSwarmLog(who, text) {
+    const box = document.getElementById('swarmLog');
+    if (box) box.innerHTML += `<div style="margin-bottom:6px;"><b>${who}:</b> ${text}</div>`;
+  }
+
   function toggleQuiet() {
     resetColumns();
     document.body.classList.toggle('quiet-mode');
