@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                  
+<html lang="ru">                   
 <head>
   <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -503,17 +503,18 @@
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('modalTitle').style.display = 'block';
     document.getElementById('modalBadge').style.display = 'inline-block';
-    document.getElementById('modalBadge').innerText = 'Личная Капсула • ' + MXBayes.state.mxId;
-    document.getElementById('modalTitle').innerText = 'Ваш маяк, сейф и импорт архивов';
+    document.getElementById('modalBadge').innerText = 'Личная Капсула';
+    document.getElementById('modalTitle').innerText = 'Ваш профиль и архив историй';
     const vaultCnt = MXMedia.getVault().length;
     document.getElementById('modalBody').innerHTML = `
-      <div style="margin-bottom:12px;"><b>1. Фотография маяка (аватар):</b><br>
+      <div style="margin-bottom:12px;"><b>Фотография профиля:</b><br>
       <input type="file" accept="image/*" style="margin-top:6px;" onchange="setMyAvatar(this.files[0])"></div>
-      <div style="margin-bottom:12px;"><b>2. Перенос постов из Telegram (result.json):</b><br>
+      <div style="margin-bottom:12px;"><b>Перенос заметок из Telegram (файл result.json):</b><br>
       <input type="file" accept=".json" style="margin-top:6px;" onchange="parseTgArchive(this.files[0])"></div>
-      <div style="font-size:12.5px;color:var(--text-muted);">В локальном сейфе слепков: <b>${vaultCnt}</b> • Мостов смысла: <b>${CARDS.length}</b></div>`;
+      <div style="font-size:12.5px;color:var(--text-muted);">Сохранено в личном архиве: <b>${vaultCnt}</b></div>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+
   async function setMyAvatar(file) {
     if (!file) return;
     const snap = await MXMedia.compressPhoto(file);
@@ -641,54 +642,79 @@
   }
 
   function openFaq() {
+    document.getElementById('artifactBox').classList.remove('fullscreen-story');
+    document.getElementById('modalTitle').style.display = 'block';
+    document.getElementById('modalBadge').style.display = 'inline-block';
     document.getElementById('modalBadge').innerText = 'О пространстве mx-tape';
-    document.getElementById('modalTitle').innerText = 'Как устроена эта прогулка (FAQ)';
+    document.getElementById('modalTitle').innerText = 'Как устроена эта прогулка';
     document.getElementById('modalBody').innerHTML = `
-      <p style="margin-bottom:10px;"><b>1. Три потока (Перекрёсток):</b> Слева — живые статусы и истории вашего круга; в центре — глубокие рассказы и ветвящиеся сюжеты; справа — свежие кадры друзей и городские события. Нажмите на любую боковую витрину, чтобы раскрыть её на весь экран.</p>
-      <p style="margin-bottom:10px;"><b>2. Умный навигатор без спама:</b> Алгоритм на базе байесовских вероятностей и лингвистического анализа (TTR) подбирает «мосты знаний» и городские встречи по резонансу внимания, а не за рекламный бюджет.</p>
-      <p style="margin-bottom:10px;"><b>3. Автосжатие и сохранность (Zero Cloud):</b> Фотографии автоматически сжимаются в WebP прямо в вашем браузере (~150 КБ), а резервные слепки хранятся на вашем устройстве.</p>
-      <p><b>4. Принцип «Первый среди равных»:</b> Никаких VIP-рамок и визуального расслоения — все авторы равны, а платные двери подстраиваются под комфортный ритм каждого.</p>`;
+      <p style="margin-bottom:10px;"><b>1. Три живых потока:</b> Слева — ваш круг общения и статусы друзей; в центре — авторские рассказы и интерактивные истории; справа — свежие кадры и события вашего города. Коснитесь любой боковой витрины, чтобы раскрыть её на весь экран.</p>
+      <p style="margin-bottom:10px;"><b>2. Навигация без рекламы и шума:</b> Пространство подбирает истории и живые встречи по близости интересов и глубине вашего внимания, а не за рекламный бюджет.</p>
+      <p style="margin-bottom:10px;"><b>3. Личная Капсула:</b> Нажмите на свой круглый аватар в левом верхнем углу, чтобы загрузить фото, сохранить заметки на устройстве или перенести архив из Telegram.</p>
+      <p><b>4. Защита ядром MXPro 5.0:</b> Все личные диалоги и звонки защищены прямым шифрованием между собеседниками без хранения на сторонних серверах.</p>`;
     document.getElementById('artifactModal').classList.add('open');
   }
+
   function closeModal() {
     if (window.MXCall) MXCall.closeSession();
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('artifactModal').classList.remove('open');
   }
-  async function openSwarmComms(mode) {
+  let callMode = 'video';
+  function openSwarmComms(mode) {
+    callMode = mode === 'call' ? 'video' : 'audio';
     document.getElementById('artifactBox').classList.remove('fullscreen-story');
     document.getElementById('modalTitle').style.display = 'block';
     document.getElementById('modalBadge').style.display = 'inline-block';
-    document.getElementById('modalBadge').innerText = 'E2EE + BWT • Коэф. роя: ' + MXCall.getTorrentRatio();
-    document.getElementById('modalTitle').innerText = mode === 'call' ? 'Прямой видеоканал без облаков' : 'Защищённый роевой диалог';
+    document.getElementById('modalBadge').innerText = 'Защищено ядром MXPro 5.0';
+    document.getElementById('modalTitle').innerText = mode === 'call' ? 'Прямой звонок' : 'Личный диалог';
     document.getElementById('modalBody').innerHTML = `
-      <div id="geoStatus" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Поиск узлов по маяку ГЛОНАСС...</div>
-      ${mode === 'call' ? '<video id="localVid" autoplay muted playsinline style="width:100%;height:190px;background:#141413;border-radius:10px;object-fit:cover;margin-bottom:10px;"></video>' : ''}
-      <div id="swarmLog" style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:10px;padding:10px;min-height:80px;max-height:160px;overflow-y:auto;font-size:13px;margin-bottom:10px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:11px;padding:4px;margin-bottom:12px;">
+        <button id="swVideo" class="pill-btn active" onclick="setCallMode('video')">Видеозвонок</button>
+        <button id="swAudio" class="pill-btn" onclick="setCallMode('audio')">Телефонный звонок</button>
+      </div>
+      <div id="vidWrap" style="display:block;margin-bottom:12px;">
+        <video id="localVid" autoplay muted playsinline style="width:100%;height:190px;background:#141413;border-radius:12px;object-fit:cover;"></video>
+      </div>
+      <button id="btnStartCall" class="pill-btn active" style="height:44px;font-size:14px;margin-bottom:12px;border-radius:12px;" onclick="startLiveCall()">Позвонить</button>
+      <div id="swarmLog" style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:10px;padding:10px;min-height:64px;max-height:130px;overflow-y:auto;font-size:13px;margin-bottom:10px;"></div>
       <div style="display:flex;gap:6px;">
-        <input id="swarmInput" type="text" placeholder="Сообщение (сжатие BWT + AES-256)..." style="flex:1;padding:8px 10px;border:1px solid var(--border-light);border-radius:8px;">
+        <input id="swarmInput" type="text" placeholder="Написать сообщение..." style="flex:1;padding:9px 11px;border:1px solid var(--border-light);border-radius:10px;">
         <button class="action-btn" onclick="sendSwarmText()">Отправить</button>
       </div>`;
+    if (mode !== 'call') setCallMode('audio');
     document.getElementById('artifactModal').classList.add('open');
+  }
+  function setCallMode(m) {
+    callMode = m;
+    document.getElementById('swVideo').classList.toggle('active', m === 'video');
+    document.getElementById('swAudio').classList.toggle('active', m === 'audio');
+    document.getElementById('vidWrap').style.display = m === 'video' ? 'block' : 'none';
+  }
+  async function startLiveCall() {
+    const btn = document.getElementById('btnStartCall');
+    btn.innerText = 'Соединение установлено...';
     await MXCall.initCrypto();
-    MXCall.detectGlonassCell(cell => { document.getElementById('geoStatus').innerText = 'Узел: ' + MXCall.peerId + ' • Ячейка: ' + cell; });
-    if (mode === 'call') {
-      const sess = await MXCall.startP2PSession(msg => appendSwarmLog('Собеседник', msg), null);
-      if (sess.stream && document.getElementById('localVid')) document.getElementById('localVid').srcObject = sess.stream;
+    const sess = await MXCall.startP2PSession(msg => appendSwarmLog('Собеседник', msg), null);
+    if (sess.stream) {
+      if (callMode === 'audio') sess.stream.getVideoTracks().forEach(t => t.enabled = false);
+      if (document.getElementById('localVid')) document.getElementById('localVid').srcObject = sess.stream;
     }
+    appendSwarmLog('Система', callMode === 'video' ? 'Видеоканал включён' : 'Аудиозвонок включён');
   }
   async function sendSwarmText() {
     const inp = document.getElementById('swarmInput');
     const txt = inp.value.trim();
     if (!txt) return;
     await MXCall.sendSwarmMessage(txt);
-    appendSwarmLog('Вы (' + MXCall.peerId + ')', txt);
+    appendSwarmLog('Вы', txt);
     inp.value = '';
   }
   function appendSwarmLog(who, text) {
     const box = document.getElementById('swarmLog');
     if (box) box.innerHTML += `<div style="margin-bottom:6px;"><b>${who}:</b> ${text}</div>`;
   }
+
 
   function toggleQuiet() {
     resetColumns();
