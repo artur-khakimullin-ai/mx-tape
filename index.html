@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                   
+<html lang="ru">                    
 <head>
   <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -69,23 +69,27 @@
     }
 
 
+    body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    header { position: relative; flex-shrink: 0; z-index: 50; }
     .tape-grid {
-      width: 100%; max-width: 1220px; margin: 0 auto;
-      display: grid; grid-template-columns: minmax(0, 18%) minmax(0, 64%) minmax(0, 18%);
-      height: calc(100vh - 54px); overflow: hidden; position: relative;
+      flex: 1; width: 100%; max-width: 1220px; margin: 0 auto;
+      display: grid; grid-template-columns: minmax(0, 20%) minmax(0, 60%) minmax(0, 20%);
+      min-height: 0; overflow: hidden; position: relative;
+      border-top: 1px solid var(--border-light);
     }
     .side-stream, .center-stream {
       height: 100%; overflow-y: auto; overscroll-behavior: contain;
-      scrollbar-width: none; -ms-overflow-style: none;
+      scrollbar-width: none; -ms-overflow-style: none; min-width: 0;
     }
     .side-stream::-webkit-scrollbar, .center-stream::-webkit-scrollbar { display: none; }
     #leftStream { border-right: 1px solid var(--border-light); }
     #rightStream { border-left: 1px solid var(--border-light); }
     .side-stream {
-      padding: 14px 8px 60px; opacity: 0.85;
-      display: flex; flex-direction: column; gap: 12px; cursor: pointer;
+      padding: 12px 6px 60px; opacity: 0.88;
+      display: flex; flex-direction: column; align-items: stretch; gap: 10px; cursor: pointer;
       transition: opacity 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
+    .friend-pill, .snippet-card { width: 100%; box-sizing: border-box; overflow: hidden; }
     #leftStream:hover, #leftStream:active {
       opacity: 1; background: rgba(242, 240, 233, 0.6);
       border-right-color: var(--accent); box-shadow: inset -3px 0 12px rgba(217, 119, 87, 0.14);
@@ -94,14 +98,14 @@
       opacity: 1; background: rgba(242, 240, 233, 0.6);
       border-left-color: var(--accent); box-shadow: inset 3px 0 12px rgba(217, 119, 87, 0.14);
     }
-
     .side-stream.overlay-open {
-      position: fixed; top: 54px; left: 0; right: 0; bottom: 0;
+      position: fixed; top: 56px; left: 0; right: 0; bottom: 0; height: auto;
       width: 100%; max-width: 780px; margin: 0 auto; z-index: 45;
       background: var(--bg-page); opacity: 1; padding: 16px 16px 80px;
       box-shadow: 0 -4px 24px rgba(20, 20, 19, 0.12);
       animation: slideCurtain 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     @keyframes slideCurtain {
       from { opacity: 0.4; transform: translateY(14px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
