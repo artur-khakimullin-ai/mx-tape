@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                             
+<html lang="ru">                              
 <head>
   <meta charset="UTF-8" />   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -691,9 +691,9 @@
     const portHtml = av ? `<img src="${av}" alt="">` : 'MX';
     document.getElementById('modalBody').innerHTML = `
       <div class="cap-hero">
-        <div class="cap-portrait" style="width:86px;height:86px;font-size:26px;" onclick="zoomAvatar('', '${f.ini}', '${f.name}', '${f.role}')">${f.ini}</div>
-
+        <div class="cap-portrait" id="capPortrait" onclick="zoomAvatar(localStorage.getItem('mx_tape_avatar') || '', 'MX', 'Ваш профиль', localStorage.getItem('mx_tape_role') || 'Резидент пространства')">${portHtml}</div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
+
           <label class="action-btn" style="padding:5px 12px;font-size:12px;">Сменить фото<input type="file" accept="image/*" style="display:none;" onchange="setMyAvatar(this.files[0])"></label>
           <button class="pill-btn" style="width:auto;padding:0 12px;height:29px;font-size:12px;" onclick="zoomAvatar(localStorage.getItem('mx_tape_avatar') || '', 'MX', 'Ваш профиль', localStorage.getItem('mx_tape_role') || 'Резидент')">Портрет</button>
         </div>
@@ -1150,11 +1150,18 @@
   });
   renderSideStreams();
   renderFeed();
-
   const av = localStorage.getItem('mx_tape_avatar');
   if (av) document.getElementById('myBeacon').innerHTML = '<img src="' + av + '" alt="">';
+  const savedPh = localStorage.getItem('mx_tape_verified');
+  if (savedPh && API_BASE) {
+    fetch(API_BASE + '/verify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: savedPh, peerId: MXCall.peerId })
+    }).catch(() => {});
+  }
   syncServerFeed();
 </script>
+
 
 
 </body>
