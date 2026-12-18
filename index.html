@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                                    
+<html lang="ru">                                     
 <head>
   <meta charset="UTF-8" />   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -647,12 +647,14 @@
     document.getElementById('modalBody').innerHTML = `
       <div style="background:rgba(250,249,245,0.68);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(217,119,87,0.72);box-shadow:0 6px 24px rgba(217,119,87,0.18),inset 0 0 14px rgba(217,119,87,0.1);border-radius:14px;padding:10px;margin-bottom:12px;">
         <textarea id="searchQ" rows="3" placeholder="Скажите голосом или опишите ситуацию целиком (например: подземные своды у реки в старой Уфе)..." style="width:100%;border:none;background:transparent;font-family:Georgia,serif;font-size:15px;line-height:1.45;color:var(--text-main);outline:none;resize:none;" oninput="runSemanticSearch()"></textarea>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid rgba(217,119,87,0.22);">
-          <span style="font-size:11px;color:var(--text-muted);">Голосовой или текстовый запрос</span>
-          <button id="btnVoiceSearch" class="pill-btn" style="width:42px;height:36px;color:var(--accent);border-color:rgba(217,119,87,0.65);box-shadow:0 0 10px rgba(217,119,87,0.18);" onclick="startVoiceSearch()" aria-label="Голосовой поиск" title="Голосовой поиск">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1px solid rgba(217,119,87,0.22);">
+          <span style="font-size:11px;color:var(--text-muted);flex:1;">Голосовой или текстовый запрос</span>
+          <button class="pill-btn" style="width:auto;padding:0 10px;height:34px;font-size:11px;color:var(--text-muted);" onclick="const s=document.getElementById('searchQ');s.value='';document.getElementById('searchResults').innerHTML='';s.focus();">Очистить</button>
+          <button id="btnVoiceSearch" class="pill-btn" style="width:42px;height:34px;color:var(--accent);border-color:rgba(217,119,87,0.65);box-shadow:0 0 10px rgba(217,119,87,0.18);" onclick="startVoiceSearch()" aria-label="Голосовой поиск" title="Голосовой поиск">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
           </button>
         </div>
+
       </div>
       <div id="searchResults" style="display:flex;flex-direction:column;gap:8px;"></div>`;
     document.getElementById('artifactModal').classList.add('open');
