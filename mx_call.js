@@ -1,5 +1,5 @@
 // mx_call.js — Роевой P2P-мессенджер, видеозвонки, BWT-сжатие и гео-маяк ГЛОНАСС
-const MXCall = {
+const MXCall = { 
   peerId: 'MX-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
   geoCell: 'UFA-00',
   stats: { upBytes: 1024, downBytes: 1024, isRelay: !/Mobi|Android/i.test(navigator.userAgent) },
@@ -69,13 +69,45 @@ const MXCall = {
   pc: null,
   dataChan: null,
   localStream: null,
+  signalTimer: null,
+  seenSignals: new Set(),
+  apiUrl: window.location.hostname.includes('github.io') ? '' : '/api/swarm_signal',
+  async pushSignal(signalObj, toPeer = '') {
+    if (!this.apiUrl) return;
+    try {
+      const r = await fetch(this.apiUrl, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ peerId: this.peerId, to: toPeer, geoCell: this.geoCell, ratio: this.getTorrentRatio(), isRelay: this.stats.isRelay, signal: signalObj })
+      });
+      const d = await r.json();
+      if (d.inbox) for (const item of d.inbox) await this.handleSignal(item);
+    } catch (e) {}
+  },
+  async handleSignal(item) {
+    const sigKey = item.from + '_' + item.ts;
+    if (this.seenSignals.has(sigKey)) return;
+    this.seenSignals.add(sigKey);
+    const s = item.signal;
+    if (!s || !this.pc) return;
+    if (s.pubKey && this.keyPair && !this.sharedKey) await this.deriveSecret(s.pubKey);
+    if (s.sdp && s.sdp.type === 'offer') {
+      await this.pc.setRemoteDescription(new RTCSessionDescription(s.sdp));
+      const ans = await this.pc.createAnswer();
+      await this.pc.setLocalDescription(ans);
+      const myPub = this.keyPair ? await crypto.subtle.exportKey('jwk', this.keyPair.publicKey) : null;
+      await this.pushSignal({ sdp: ans, pubKey: myPub }, item.from);
+    } else if (s.sdp && s.sdp.type === 'answer') {
+      await this.pc.setRemoteDescription(new RTCSessionDescription(s.sdp));
+    } else if (s.ice) {
+      try { await this.pc.addIceCandidate(new RTCIceCandidate(s.ice)); } catch (e) {}
+    }
+  },
   async startP2PSession(onMessage, onRemoteStream, iceServers = []) {
     this.pc = new RTCPeerConnection({ iceServers });
+    this.pc.onicecandidate = (e) => { if (e.candidate) this.pushSignal({ ice: e.candidate }); };
+    this.pc.ondatachannel = (e) => { this.dataChan = e.channel; this.bindChan(onMessage); };
     this.dataChan = this.pc.createDataChannel('mx_swarm_chat', { ordered: true });
-    this.dataChan.onmessage = async (e) => {
-      const msg = await this.decryptPacket(e.data);
-      if (onMessage) onMessage(msg);
-    };
+    this.bindChan(onMessage);
     this.pc.ontrack = (e) => { if (onRemoteStream) onRemoteStream(e.streams[0]); };
     try {
       this.localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
@@ -83,7 +115,15 @@ const MXCall = {
     } catch (e) {}
     const offer = await this.pc.createOffer();
     await this.pc.setLocalDescription(offer);
+    const myPub = this.keyPair ? await crypto.subtle.exportKey('jwk', this.keyPair.publicKey) : null;
+    await this.pushSignal({ sdp: offer, pubKey: myPub });
+    clearInterval(this.signalTimer);
+    this.signalTimer = setInterval(() => this.pushSignal(null), 2000);
     return { offer, stream: this.localStream, ratio: this.getTorrentRatio(), isRelay: this.stats.isRelay };
+  },
+  bindChan(onMessage) {
+    if (!this.dataChan) return;
+    this.dataChan.onmessage = async (e) => { const msg = await this.decryptPacket(e.data); if (onMessage) onMessage(msg); };
   },
   async sendSwarmMessage(text) {
     const pkt = await this.encryptPacket(text);
@@ -91,11 +131,12 @@ const MXCall = {
     return pkt;
   },
   closeSession() {
+    clearInterval(this.signalTimer);
     if (this.localStream) this.localStream.getTracks().forEach(t => t.stop());
     if (this.pc) this.pc.close();
-    this.pc = null;
-    this.localStream = null;
+    this.pc = null; this.localStream = null;
   }
 };
+
 
 
