@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">                           
+<html lang="ru">                            
 <head>
   <meta charset="UTF-8" />   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1054,13 +1054,23 @@
     document.getElementById('swAudio').classList.toggle('active', m === 'audio');
     document.getElementById('vidWrap').style.display = m === 'video' ? 'block' : 'none';
   }
-  function verifyResident() {
+  async function verifyResident() {
     const ph = (document.getElementById('verifyPhone').value || '').replace(/\D/g, '');
-    if (ph.length < 11) { showToast('Введите корректный номер телефона РФ (+7)'); return; }
+    if (ph.length < 11 || !/^[78]/.test(ph)) { showToast('Введите корректный номер РФ (+7)'); return; }
+    if (API_BASE) {
+      try {
+        const r = await fetch(API_BASE + '/verify', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: ph, peerId: MXCall.peerId })
+        });
+        if (!r.ok) { showToast('Ошибка проверки номера на сервере'); return; }
+      } catch (e) {}
+    }
     localStorage.setItem('mx_tape_verified', ph);
     document.getElementById('verifyGate').style.display = 'none';
     showToast('Резидент верифицирован — связь открыта');
   }
+
   async function startLiveCall() {
     if (!localStorage.getItem('mx_tape_verified')) { showToast('Сначала пройдите верификацию номера выше'); return; }
     const btn = document.getElementById('btnStartCall');
