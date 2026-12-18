@@ -1,29 +1,29 @@
 # server.py — Лёгкий координатор mx-tape на базе модульного ядра core_semantics.py
+import hashlib
 import json
 import os
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from core_semantics import QuintupletIndex, extract_quintuplets
-
 DB_FILE = "mx_tape_registry.json"
 STOP_WORDS = {"экстремизм", "суицид", "наркотики", "терроризм"}
 SEMANTIC_INDEX = QuintupletIndex()
 SWARM_PEERS = {}
 SWARM_SIGNALS = []
-
-def quintuplet_similarity(q_list_a, q_list_b): 
+def quintuplet_similarity(q_list_a, q_list_b):
     if not q_list_a or not q_list_b:
         return 0.0
     set_a = {tuple(x["q"]) for x in q_list_a} | {tuple(x["t"]) for x in q_list_a}
     set_b = {tuple(x["q"]) for x in q_list_b} | {tuple(x["t"]) for x in q_list_b}
     return round(len(set_a & set_b) / max(1, min(len(set_a), len(set_b))), 3)
-
-
 def load_db():
     if not os.path.exists(DB_FILE):
-        return {"phantoms": {}, "events": {}, "reports": {}, "blocked": []}
+        return {"phantoms": {}, "events": {}, "reports": {}, "blocked": [], "verified": {}}
     with open(DB_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    data.setdefault("verified", {})
+    return data
+
 
 def save_db(data):
     with open(DB_FILE, "w", encoding="utf-8") as f:
@@ -131,10 +131,25 @@ class MXTapeHandler(BaseHTTPRequestHandler):
             r_score = round((ev["mentions"] * 0.4) * (ev["dwell_sum"] / max(1, ev["mentions"]) / 3.5), 2)
             save_db(db)
             self._send_json(200, {"ok": True, "r_event": r_score, "triggered": r_score >= 2.5})
+        elif self.path == "/api/verify":
+            digits = "".join(ch for ch in str(body.get("phone", "")) if ch.isdigit())
+            peer = str(body.get("peerId", ""))[:32]
+            if len(digits) < 11 or not digits.startswith(("7", "8")) or not peer:
+                self._send_json(400, {"error": "invalid_ru_phone"})
+                return
+            norm_phone = "7" + digits[1:]
+            ph_hash = hashlib.sha256(norm_phone.encode("utf-8")).hexdigest()
+            masked = "+7***" + norm_phone[-4:]
+            db["verified"][peer] = {"hash": ph_hash, "masked": masked, "ts": int(time.time())}
+            save_db(db)
+            self._send_json(200, {"ok": True, "peerId": peer, "masked": masked})
         elif self.path == "/api/swarm_signal":
             now = time.time()
             peer = str(body.get("peerId", ""))[:32]
             cell = str(body.get("geoCell", "UFA-00"))[:32]
+            if peer not in db["verified"]:
+                self._send_json(403, {"error": "verification_required_149fz"})
+                return
             if peer:
                 SWARM_PEERS[peer] = {
                     "peerId": peer, "geoCell": cell,
@@ -143,6 +158,7 @@ class MXTapeHandler(BaseHTTPRequestHandler):
                 }
             if body.get("signal"):
                 SWARM_SIGNALS.append({"from": peer, "to": str(body.get("to", "")), "geoCell": cell, "signal": body["signal"], "ts": now})
+
             SWARM_SIGNALS[:] = [s for s in SWARM_SIGNALS if now - s["ts"] < 60]
             relays = [p for p in SWARM_PEERS.values() if now - p["ts"] < 90 and p["geoCell"] == cell]
             relays.sort(key=lambda x: (x["isRelay"], x["ratio"]), reverse=True)
