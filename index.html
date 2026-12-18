@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">                           
 <head>
-  <meta charset="UTF-8" />  
+  <meta charset="UTF-8" />   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>mx-tape — Пространственная лента историй и событий</title>
   <style>
@@ -1027,10 +1027,19 @@
         <button id="swVideo" class="pill-btn active" onclick="setCallMode('video')">Видеозвонок</button>
         <button id="swAudio" class="pill-btn" onclick="setCallMode('audio')">Телефонный звонок</button>
       </div>
-      <div id="vidWrap" style="display:block;margin-bottom:12px;">
-        <video id="localVid" autoplay muted playsinline style="width:100%;height:190px;background:#141413;border-radius:12px;object-fit:cover;"></video>
+      <div id="verifyGate" style="display:${localStorage.getItem('mx_tape_verified') ? 'none' : 'block'};background:var(--accent-soft);border:1px solid #E7C3B6;border-radius:10px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Верификация резидента РФ (149-ФЗ)</div>
+        <div style="display:flex;gap:6px;">
+          <input id="verifyPhone" type="tel" placeholder="+7 (999) 000-00-00" style="flex:1;padding:7px 9px;border:1px solid var(--border-light);border-radius:8px;font-size:12.5px;">
+          <button class="action-btn" style="padding:6px 12px;font-size:12px;" onclick="verifyResident()">Подтвердить</button>
+        </div>
+      </div>
+      <div id="vidWrap" style="display:block;position:relative;margin-bottom:12px;">
+        <video id="remoteVid" autoplay playsinline style="width:100%;height:240px;background:#141413;border-radius:12px;object-fit:cover;"></video>
+        <video id="localVid" autoplay muted playsinline style="position:absolute;bottom:10px;right:10px;width:78px;height:106px;background:#2B2623;border:1.5px solid var(--accent);border-radius:9px;object-fit:cover;"></video>
       </div>
       <button id="btnStartCall" class="pill-btn active" style="height:44px;font-size:14px;margin-bottom:12px;border-radius:12px;" onclick="startLiveCall()">Позвонить</button>
+
       <div id="swarmLog" style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:10px;padding:10px;min-height:64px;max-height:130px;overflow-y:auto;font-size:13px;margin-bottom:10px;"></div>
       <div style="display:flex;gap:6px;">
         <input id="swarmInput" type="text" placeholder="Написать сообщение..." style="flex:1;padding:9px 11px;border:1px solid var(--border-light);border-radius:10px;">
@@ -1045,11 +1054,22 @@
     document.getElementById('swAudio').classList.toggle('active', m === 'audio');
     document.getElementById('vidWrap').style.display = m === 'video' ? 'block' : 'none';
   }
+  function verifyResident() {
+    const ph = (document.getElementById('verifyPhone').value || '').replace(/\D/g, '');
+    if (ph.length < 11) { showToast('Введите корректный номер телефона РФ (+7)'); return; }
+    localStorage.setItem('mx_tape_verified', ph);
+    document.getElementById('verifyGate').style.display = 'none';
+    showToast('Резидент верифицирован — связь открыта');
+  }
   async function startLiveCall() {
+    if (!localStorage.getItem('mx_tape_verified')) { showToast('Сначала пройдите верификацию номера выше'); return; }
     const btn = document.getElementById('btnStartCall');
     btn.innerText = 'Соединение установлено...';
     await MXCall.initCrypto();
-    const sess = await MXCall.startP2PSession(msg => appendSwarmLog('Собеседник', msg), null);
+    const sess = await MXCall.startP2PSession(
+      msg => appendSwarmLog('Собеседник', msg),
+      stream => { if (document.getElementById('remoteVid')) document.getElementById('remoteVid').srcObject = stream; }
+    );
     if (sess.stream) {
       if (callMode === 'audio') sess.stream.getVideoTracks().forEach(t => t.enabled = false);
       if (document.getElementById('localVid')) document.getElementById('localVid').srcObject = sess.stream;
@@ -1057,9 +1077,11 @@
     appendSwarmLog('Система', callMode === 'video' ? 'Видеоканал включён' : 'Аудиозвонок включён');
   }
   async function sendSwarmText() {
+    if (!localStorage.getItem('mx_tape_verified')) { showToast('Чат доступен после верификации номера'); return; }
     const inp = document.getElementById('swarmInput');
     const txt = inp.value.trim();
     if (!txt) return;
+
     if (!MXBayes.isSafeText(txt)) {
       showToast('Заблокировано фильтром безопасности (запрещённый контент)');
       inp.value = '';
